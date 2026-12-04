@@ -1,0 +1,1807 @@
+{
+  "sprints": {
+    "0": {
+      "title": "Sprint 0 (Weeks 1-2): Planning and Design",
+      "goal": "Agree on scope and produce the artifacts needed to start building."
+    },
+    "1": {
+      "title": "Sprint 1 (Weeks 3-4): UI and Database Foundation",
+      "goal": "A deployed app where users can log in and see their role dashboard."
+    },
+    "2": {
+      "title": "Sprint 2 (Weeks 5-6): Catalog and Booking",
+      "goal": "A customer can browse priced services and place a booking."
+    },
+    "3": {
+      "title": "Sprint 3 (Weeks 7-8): Technician Onboarding and Dispatch",
+      "goal": "A booking is matched to a vetted technician who accepts or declines it."
+    },
+    "4": {
+      "title": "Sprint 4 (Weeks 9-10): Job Lifecycle and Tracking",
+      "goal": "A job can be performed, tracked, and cancelled under clear rules."
+    },
+    "5": {
+      "title": "Sprint 5 (Weeks 11-12): Change Orders, Payments, and Commission",
+      "goal": "A completed job is paid, verified, commissioned, and settled."
+    },
+    "6": {
+      "title": "Sprint 6 (Weeks 13-14): Quality, Warranty, and AI Assist",
+      "goal": "Jobs are confirmed, rated, and covered by warranty; AI suggests a service tier."
+    },
+    "7": {
+      "title": "Sprint 7 (Weeks 15-16): Subscriptions, Reports, and Hardening",
+      "goal": "The system is feature-complete, secure, and stable."
+    },
+    "8": {
+      "title": "Sprint 8 (Weeks 17-18): UAT and Final Delivery",
+      "goal": "The system is validated by real users and delivered."
+    }
+  },
+  "issues": [
+    {
+      "key": "FF-01",
+      "title": "Repository, branches, and project board",
+      "criteria": [
+        "Repository wb-findfix with main and dev, branch protection on both",
+        "GitHub Project with columns, fields, labels, and milestones from the FindFIX Kanban Setup",
+        "All four members can open and review a pull request"
+      ],
+      "week": 1,
+      "sprint": 0,
+      "owner": "PM",
+      "track": "Docs",
+      "priority": "M",
+      "estimate": 2,
+      "period": "Prelim",
+      "goal": "The team has a repository with protected branches and a ready GitHub Project.",
+      "references": "Project Plan Section 4",
+      "dependsOn": "None",
+      "requirementIds": "",
+      "branch": "docs/repository-branches-and-project-board"
+    },
+    {
+      "key": "FF-02",
+      "title": "Product backlog and MoSCoW priorities",
+      "criteria": [
+        "Each requirement mapped to a sprint (SRS Section 8)",
+        "Priorities M, S, C confirmed with the adviser",
+        "Issues FF-01 to FF-84 created on the board"
+      ],
+      "week": 1,
+      "sprint": 0,
+      "owner": "PM",
+      "track": "Docs",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Every SRS requirement is in a prioritized backlog mapped to a sprint.",
+      "references": "SRS Sections 3 and 8",
+      "dependsOn": "FF-01",
+      "requirementIds": "",
+      "branch": "docs/product-backlog-and-moscow-priorities"
+    },
+    {
+      "key": "FF-03",
+      "title": "Finalize SRS v1.0",
+      "criteria": [
+        "SRS reviewed by all four members",
+        "Open questions resolved and recorded",
+        "Approval section completed and the SRS submitted"
+      ],
+      "week": 2,
+      "sprint": 0,
+      "owner": "PM",
+      "track": "Docs",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "The approved SRS is the baseline for all development.",
+      "references": "SRS",
+      "dependsOn": "None",
+      "requirementIds": "",
+      "branch": "docs/finalize-srs-v1-0"
+    },
+    {
+      "key": "FF-04",
+      "title": "Use case diagram and DFD",
+      "criteria": [
+        "Use case diagram with Customer, Technician, Coordinator, and Admin",
+        "DFD level 0 and level 1 for booking, dispatch, and payment",
+        "Diagrams saved in docs/"
+      ],
+      "week": 2,
+      "sprint": 0,
+      "owner": "PM",
+      "track": "Docs",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "System functions and data flows are drawn for all four roles.",
+      "references": "SRS Sections 2 and 3",
+      "dependsOn": "FF-03",
+      "requirementIds": "",
+      "branch": "docs/use-case-diagram-and-dfd"
+    },
+    {
+      "key": "FF-05",
+      "title": "Wireframes for core screens",
+      "criteria": [
+        "Login, register, catalog, booking wizard, and customer job list",
+        "Technician offer inbox, Coordinator dispatch board, and Admin catalog",
+        "Mobile and desktop layouts in Figma, with the link added to this issue"
+      ],
+      "week": 2,
+      "sprint": 0,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Core screens are designed before coding starts.",
+      "references": "REQ-CUS-01, REQ-CUS-02, REQ-TEC-03, REQ-COR-02, REQ-ADM-03",
+      "dependsOn": "FF-03",
+      "requirementIds": "REQ-CUS-01, REQ-CUS-02, REQ-TEC-03, REQ-COR-02, REQ-ADM-03",
+      "branch": "feature/wireframes-for-core-screens"
+    },
+    {
+      "key": "FF-06",
+      "title": "ERD v1 in 3NF",
+      "criteria": [
+        "All table groups in SRS Section 6 included",
+        "3NF check done; keys and relationships shown",
+        "ERD reviewed by the team"
+      ],
+      "week": 2,
+      "sprint": 0,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "The database design is agreed by the team.",
+      "references": "SRS Section 6",
+      "dependsOn": "FF-03",
+      "requirementIds": "",
+      "branch": "feature/erd-v1-in-3nf"
+    },
+    {
+      "key": "FF-07",
+      "title": "Supabase, Vercel, and AI API setup",
+      "criteria": [
+        "Supabase project created; Auth and Storage tested",
+        "Vercel project connected to GitHub with environment variables set",
+        "One test call to the AI provider from a server route; key stored server-side only"
+      ],
+      "week": 2,
+      "sprint": 0,
+      "owner": "Support Dev",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Hosting, database, and AI services are connected and tested.",
+      "references": "SRS Section 2.4, SEC-06",
+      "dependsOn": "FF-01",
+      "requirementIds": "SEC-06",
+      "branch": "feature/supabase-vercel-and-ai-api"
+    },
+    {
+      "key": "FF-08",
+      "title": "Project setup, folders, and Tailwind",
+      "criteria": [
+        "Next.js (TypeScript) and Tailwind run locally and on Vercel",
+        "Folder structure matches the FindFIX Developer Guide",
+        "Lint, type-check, and build scripts pass"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "A runnable Next.js app with the agreed folder structure.",
+      "references": "USE-01, PER-04",
+      "dependsOn": "FF-07",
+      "requirementIds": "USE-01, PER-04",
+      "branch": "feature/project-setup-folders-and-tailwind"
+    },
+    {
+      "key": "FF-09",
+      "title": "Shared UI components",
+      "criteria": [
+        "Button, input, select, table, status badge, modal, card, and toast in components/ui/",
+        "Consistent colors and mobile-friendly sizes",
+        "A demo page lists every component"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Reusable building blocks for all four modules.",
+      "references": "USE-01",
+      "dependsOn": "FF-08",
+      "requirementIds": "USE-01",
+      "branch": "feature/shared-ui-components"
+    },
+    {
+      "key": "FF-10",
+      "title": "Layout, navigation, and role dashboard shells",
+      "criteria": [
+        "Header and navigation per role",
+        "Four dashboard shells with mock data",
+        "Responsive on phone and desktop"
+      ],
+      "week": 4,
+      "sprint": 1,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Each role lands on its own dashboard layout, built with mock data.",
+      "references": "REQ-AUTH-02",
+      "dependsOn": "FF-09, FF-11, FF-12",
+      "requirementIds": "REQ-AUTH-02",
+      "branch": "feature/layout-navigation-and-role-dashboard"
+    },
+    {
+      "key": "FF-11",
+      "title": "Login and register screens",
+      "criteria": [
+        "Login and register forms with validation messages",
+        "Error states for wrong password and locked account",
+        "Layout matches the wireframe"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Users can enter credentials and customers can register.",
+      "references": "REQ-AUTH-01",
+      "dependsOn": "FF-05, FF-09",
+      "requirementIds": "REQ-AUTH-01",
+      "branch": "feature/login-and-register-screens"
+    },
+    {
+      "key": "FF-12",
+      "title": "TypeScript types and shared mock data",
+      "criteria": [
+        "Types for profiles, services, tiers, jobs, and technicians in types/",
+        "lib/mock-data.ts with realistic sample data for all four roles",
+        "Screens using mock data are labeled as sample data"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Typed shared data so screens can be built before the backend is ready.",
+      "references": "SRS Section 6",
+      "dependsOn": "FF-06",
+      "requirementIds": "",
+      "branch": "feature/typescript-types-and-shared-mock"
+    },
+    {
+      "key": "FF-13",
+      "title": "Role-based route guards and profile page",
+      "criteria": [
+        "Opening another role's route redirects to the user's dashboard",
+        "Profile page edits name, phone, and barangay",
+        "Tested with all four test accounts"
+      ],
+      "week": 4,
+      "sprint": 1,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Users cannot open another role's pages and can edit their own profile.",
+      "references": "REQ-AUTH-02, REQ-AUTH-03",
+      "dependsOn": "FF-15",
+      "requirementIds": "REQ-AUTH-02, REQ-AUTH-03",
+      "branch": "feature/role-based-route-guards-and"
+    },
+    {
+      "key": "FF-14",
+      "title": "Database schema v1",
+      "criteria": [
+        "Tables: profiles, user_roles, service_areas, service_categories, services, service_tiers",
+        "Migration files in supabase/migrations/",
+        "Constraints and foreign keys in place"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Identity and catalog tables exist in Supabase.",
+      "references": "SRS Section 6",
+      "dependsOn": "FF-06, FF-07",
+      "requirementIds": "",
+      "branch": "feature/database-schema-v1"
+    },
+    {
+      "key": "FF-15",
+      "title": "Supabase Auth and role-based access",
+      "criteria": [
+        "Registration creates a profile with the Customer role",
+        "Technician, Coordinator, and Admin roles are assigned only by an Admin",
+        "Session and role are available to the UI"
+      ],
+      "week": 3,
+      "sprint": 1,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Login works and every user has exactly one role.",
+      "references": "REQ-AUTH-01, REQ-ADM-02, SEC-01",
+      "dependsOn": "FF-14",
+      "requirementIds": "REQ-AUTH-01, REQ-ADM-02, SEC-01",
+      "branch": "feature/supabase-auth-and-role-based"
+    },
+    {
+      "key": "FF-16",
+      "title": "RLS policies and tests for schema v1",
+      "criteria": [
+        "RLS enabled on every table from schema v1",
+        "Policy test results recorded for each role",
+        "A customer cannot read another customer's profile"
+      ],
+      "week": 4,
+      "sprint": 1,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Each role sees only the rows it is allowed to see.",
+      "references": "SEC-02",
+      "dependsOn": "FF-14, FF-15",
+      "requirementIds": "SEC-02",
+      "branch": "feature/rls-policies-and-tests-for"
+    },
+    {
+      "key": "FF-17",
+      "title": "Seed data and test accounts",
+      "criteria": [
+        "Seed data: categories, services, tiers, and barangays",
+        "Test accounts for Customer, Technician, Coordinator, and Admin",
+        "Credentials shared privately, not committed to the repository"
+      ],
+      "week": 4,
+      "sprint": 1,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "The team can test with realistic data and one account per role.",
+      "references": "REQ-ADM-01",
+      "dependsOn": "FF-15",
+      "requirementIds": "REQ-ADM-01",
+      "branch": "feature/seed-data-and-test-accounts"
+    },
+    {
+      "key": "FF-18",
+      "title": "Authentication test cases and Sprint 1 report",
+      "criteria": [
+        "Test cases for login, register, role routing, and RLS",
+        "Results recorded with date and tester",
+        "Sprint review held and progress report written"
+      ],
+      "week": 4,
+      "sprint": 1,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Sprint 1 is verified and reported.",
+      "references": "REQ-AUTH-01 to 03",
+      "dependsOn": "FF-13, FF-16",
+      "requirementIds": "REQ-AUTH-01",
+      "branch": "docs/authentication-test-cases-and-sprint"
+    },
+    {
+      "key": "FF-19",
+      "title": "Service catalog and detail pages",
+      "criteria": [
+        "Catalog grouped by category with search or filter",
+        "Detail page lists each tier with fixed price, inclusions, exclusions, and warranty days",
+        "Mobile layout checked"
+      ],
+      "week": 5,
+      "sprint": 2,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Customers browse services and see tier prices, inclusions, exclusions, and warranty.",
+      "references": "REQ-CUS-01",
+      "dependsOn": "FF-12, FF-17",
+      "requirementIds": "REQ-CUS-01",
+      "branch": "feature/service-catalog-and-detail-pages"
+    },
+    {
+      "key": "FF-20",
+      "title": "Booking wizard",
+      "criteria": [
+        "Steps: service and tier, address, date and slot, summary and confirm",
+        "The summary price equals the tier price and is labeled as fixed",
+        "Only slots with an available technician can be selected",
+        "Works on a mobile-width screen"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Prelim",
+      "goal": "A customer chooses a service and tier, enters the address, picks a date and slot, and sees the locked price before confirming.",
+      "references": "REQ-CUS-02, REQ-CUS-03",
+      "dependsOn": "FF-19, FF-24",
+      "requirementIds": "REQ-CUS-02, REQ-CUS-03",
+      "branch": "feature/booking-wizard"
+    },
+    {
+      "key": "FF-21",
+      "title": "Customer booking list and detail",
+      "criteria": [
+        "List sorted newest first with ticket, service, schedule, and status badge",
+        "Detail page shows price, address, and history",
+        "A customer sees only their own bookings (two-account test)"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Customers see their bookings with ticket numbers and status.",
+      "references": "REQ-CUS-04",
+      "dependsOn": "FF-20",
+      "requirementIds": "REQ-CUS-04",
+      "branch": "feature/customer-booking-list-and-detail"
+    },
+    {
+      "key": "FF-22",
+      "title": "Admin catalog and service area screens",
+      "criteria": [
+        "Create, edit, and deactivate categories, services, tiers, prices, and warranty days",
+        "Manage barangay service areas",
+        "Non-admin users cannot open these pages"
+      ],
+      "week": 5,
+      "sprint": 2,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "The Admin manages services, tiers, prices, and service areas.",
+      "references": "REQ-ADM-03, REQ-ADM-07",
+      "dependsOn": "FF-13, FF-14",
+      "requirementIds": "REQ-ADM-03, REQ-ADM-07",
+      "branch": "feature/admin-catalog-and-service-area"
+    },
+    {
+      "key": "FF-23",
+      "title": "Connect catalog and booking UI to live data",
+      "criteria": [
+        "Catalog and booking use live Supabase data",
+        "Sample-data labels removed from connected screens",
+        "Friendly messages for known errors (slot taken, invalid input)"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "The customer flow uses real data instead of mock data.",
+      "references": "REQ-CUS-01, REQ-CUS-02",
+      "dependsOn": "FF-19, FF-20, FF-26",
+      "requirementIds": "REQ-CUS-01, REQ-CUS-02",
+      "branch": "feature/connect-catalog-and-booking-ui"
+    },
+    {
+      "key": "FF-24",
+      "title": "Tables for properties, jobs, slots, and history",
+      "criteria": [
+        "Tables: properties, jobs, availability_slots, job_status_history",
+        "Price, tier, and address snapshot columns on jobs",
+        "RLS: customers read own rows; Coordinator and Admin read operational data"
+      ],
+      "week": 5,
+      "sprint": 2,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "The booking data model exists with RLS.",
+      "references": "SRS Section 6, SEC-02",
+      "dependsOn": "FF-16",
+      "requirementIds": "SEC-02",
+      "branch": "feature/tables-for-properties-jobs-slots"
+    },
+    {
+      "key": "FF-25",
+      "title": "Ticket generation and price snapshot",
+      "criteria": [
+        "Ticket format FIX-YYYY-NNNNNN, unique, generated on insert",
+        "Price and tier copied to the job at booking time",
+        "A later catalog price change does not alter existing jobs"
+      ],
+      "week": 5,
+      "sprint": 2,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "Every job gets a unique ticket and a locked price.",
+      "references": "REQ-CUS-03, REQ-CUS-04, REQ-PAY-04",
+      "dependsOn": "FF-24",
+      "requirementIds": "REQ-CUS-03, REQ-CUS-04, REQ-PAY-04",
+      "branch": "feature/ticket-generation-and-price-snapshot"
+    },
+    {
+      "key": "FF-26",
+      "title": "Booking logic and slot availability",
+      "criteria": [
+        "Availability query returns bookable slots by area and date",
+        "Booking validated on the server (service, tier, area, slot)",
+        "A valid booking creates a job with status Requested"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Only valid slots can be booked.",
+      "references": "REQ-BKG-01, REQ-CUS-02, SEC-05",
+      "dependsOn": "FF-24, FF-25",
+      "requirementIds": "REQ-BKG-01, REQ-CUS-02, SEC-05",
+      "branch": "feature/booking-logic-and-slot-availability"
+    },
+    {
+      "key": "FF-27",
+      "title": "Audit log table and triggers",
+      "criteria": [
+        "audit_log table: insert-only through triggers, read-only for Admin",
+        "Triggers for price, role, and job status changes",
+        "Each record stores actor, action, old and new values, and time"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Critical changes are recorded and cannot be edited.",
+      "references": "REQ-ADM-05",
+      "dependsOn": "FF-24",
+      "requirementIds": "REQ-ADM-05",
+      "branch": "feature/audit-log-table-and-triggers"
+    },
+    {
+      "key": "FF-28",
+      "title": "Login lockout and rate limiting",
+      "criteria": [
+        "Account lockout with exponential backoff after repeated failed logins",
+        "Rate limit on API routes through middleware",
+        "Tested with repeated failed attempts"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "Support Dev",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "Protect the system from brute-force logins and request floods.",
+      "references": "SEC-03, SEC-04",
+      "dependsOn": "FF-15",
+      "requirementIds": "SEC-03, SEC-04",
+      "branch": "feature/login-lockout-and-rate-limiting"
+    },
+    {
+      "key": "FF-29",
+      "title": "Remaining wireframes, booking tests, and Prelim report",
+      "criteria": [
+        "Wireframes for all remaining screens linked in the repository",
+        "Catalog and booking test cases executed and recorded",
+        "Prelim progress report written and prototype demonstrated"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Prelim",
+      "goal": "The Prelim period is delivered and documented.",
+      "references": "Project Plan Section 5",
+      "dependsOn": "FF-23, FF-27",
+      "requirementIds": "",
+      "branch": "docs/remaining-wireframes-booking-tests-and"
+    },
+    {
+      "key": "FF-30",
+      "title": "Technician application and document upload",
+      "criteria": [
+        "Form for skills, service areas, experience, and ID or certificate upload",
+        "File type and size checked; files stored privately",
+        "Applicant can see the application status"
+      ],
+      "week": 7,
+      "sprint": 3,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "A technician applies with skills, areas, and documents.",
+      "references": "REQ-TEC-01, SEC-07",
+      "dependsOn": "FF-35",
+      "requirementIds": "REQ-TEC-01, SEC-07",
+      "branch": "feature/technician-application-and-document-upload"
+    },
+    {
+      "key": "FF-31",
+      "title": "Coordinator vetting queue",
+      "criteria": [
+        "Pending applications listed with documents viewable",
+        "Approve, reject (with reason), suspend, and reactivate",
+        "Status changes appear in the audit log"
+      ],
+      "week": 7,
+      "sprint": 3,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Midterm",
+      "goal": "The Coordinator approves or rejects technicians.",
+      "references": "REQ-COR-01",
+      "dependsOn": "FF-30, FF-35",
+      "requirementIds": "REQ-COR-01",
+      "branch": "feature/coordinator-vetting-queue"
+    },
+    {
+      "key": "FF-32",
+      "title": "Technician availability calendar",
+      "criteria": [
+        "Set weekly availability and block specific dates",
+        "Changes saved and shown after reload",
+        "Booked slots show as unavailable"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Technicians control when they can be booked.",
+      "references": "REQ-TEC-02",
+      "dependsOn": "FF-35",
+      "requirementIds": "REQ-TEC-02",
+      "branch": "feature/technician-availability-calendar"
+    },
+    {
+      "key": "FF-33",
+      "title": "Technician offer inbox",
+      "criteria": [
+        "Offer shows job summary, schedule, area, price, and countdown",
+        "Accept and decline update the job and the offer",
+        "An expired offer cannot be accepted"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Technicians see and answer dispatch offers.",
+      "references": "REQ-TEC-03",
+      "dependsOn": "FF-37",
+      "requirementIds": "REQ-TEC-03",
+      "branch": "feature/technician-offer-inbox"
+    },
+    {
+      "key": "FF-34",
+      "title": "Coordinator dispatch board",
+      "criteria": [
+        "Lists for unassigned, escalated, and at-risk jobs",
+        "Manual assign and reassign to an eligible technician",
+        "Assignment recorded in the job history"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "The Coordinator handles jobs that automatic dispatch could not assign.",
+      "references": "REQ-COR-02, REQ-BKG-04",
+      "dependsOn": "FF-37",
+      "requirementIds": "REQ-COR-02, REQ-BKG-04",
+      "branch": "feature/coordinator-dispatch-board"
+    },
+    {
+      "key": "FF-35",
+      "title": "Technician tables and private storage",
+      "criteria": [
+        "Tables: technicians, technician_skills, technician_service_areas, technician_documents",
+        "Private storage bucket for documents with access policies",
+        "A technician reads own record; Coordinator and Admin read all"
+      ],
+      "week": 7,
+      "sprint": 3,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "The technician data model exists with RLS.",
+      "references": "SRS Section 6, SEC-07",
+      "dependsOn": "FF-16",
+      "requirementIds": "SEC-07",
+      "branch": "feature/technician-tables-and-private-storage"
+    },
+    {
+      "key": "FF-36",
+      "title": "Matching function",
+      "criteria": [
+        "Hard filters: skill, barangay, free slot, and Active status",
+        "Ranking score: 0.40 proximity, 0.30 rating, 0.20 workload, 0.10 acceptance rate",
+        "Unit tests with sample technicians; top three returned in order"
+      ],
+      "week": 7,
+      "sprint": 3,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Midterm",
+      "goal": "Jobs are matched to the best eligible technicians by transparent rules.",
+      "references": "REQ-BKG-02, BR-06, ETH-04",
+      "dependsOn": "FF-35",
+      "requirementIds": "REQ-BKG-02, BR-06, ETH-04",
+      "branch": "feature/matching-function"
+    },
+    {
+      "key": "FF-37",
+      "title": "Dispatch offers, timeout, and escalation",
+      "criteria": [
+        "Offer sent to the top technician with a 15-minute window",
+        "A declined or expired offer goes to the next technician; after three failures the job is Escalated",
+        "The scheduled expiry job is safe to run twice"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Midterm",
+      "goal": "Offers move through technicians automatically and escalate when needed.",
+      "references": "REQ-BKG-03, REQ-BKG-04, REL-02",
+      "dependsOn": "FF-36",
+      "requirementIds": "REQ-BKG-03, REQ-BKG-04, REL-02",
+      "branch": "feature/dispatch-offers-timeout-and-escalation"
+    },
+    {
+      "key": "FF-38",
+      "title": "Double-booking prevention",
+      "criteria": [
+        "Overlapping slots for one technician are rejected at database level",
+        "Concurrent accept test: only one succeeds",
+        "Friendly message shown on conflict"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Midterm",
+      "goal": "A technician cannot be booked for overlapping slots.",
+      "references": "REQ-BKG-05",
+      "dependsOn": "FF-35",
+      "requirementIds": "REQ-BKG-05",
+      "branch": "feature/double-booking-prevention"
+    },
+    {
+      "key": "FF-39",
+      "title": "Recruit technicians and dispatch test cases",
+      "criteria": [
+        "At least 5 technicians recruited and have applied (target 8 to 10)",
+        "Dispatch test cases executed and recorded",
+        "Backlog refinement done for Sprint 4"
+      ],
+      "week": 8,
+      "sprint": 3,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Real technicians are on the platform and dispatch is tested.",
+      "references": "Project Plan Section 1.2",
+      "dependsOn": "FF-30, FF-37",
+      "requirementIds": "",
+      "branch": "docs/recruit-technicians-and-dispatch-test"
+    },
+    {
+      "key": "FF-40",
+      "title": "Customer job tracker with status timeline",
+      "criteria": [
+        "Timeline shows status, time, and actor, plus the technician name and schedule",
+        "Updates appear without a manual page refresh",
+        "A customer sees only their own jobs"
+      ],
+      "week": 9,
+      "sprint": 4,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Customers follow their job from request to completion in real time.",
+      "references": "REQ-CUS-05, REQ-NTF-03",
+      "dependsOn": "FF-45, FF-46",
+      "requirementIds": "REQ-CUS-05, REQ-NTF-03",
+      "branch": "feature/customer-job-tracker-with-status"
+    },
+    {
+      "key": "FF-41",
+      "title": "Cancel and reschedule screens",
+      "criteria": [
+        "The fee is shown before confirming a cancellation within 24 hours",
+        "Reschedule offers only valid slots",
+        "Status and notifications update after the change"
+      ],
+      "week": 10,
+      "sprint": 4,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Customers cancel or reschedule with the fee shown upfront.",
+      "references": "REQ-CUS-07, BR-04",
+      "dependsOn": "FF-47",
+      "requirementIds": "REQ-CUS-07, BR-04",
+      "branch": "feature/cancel-and-reschedule-screens"
+    },
+    {
+      "key": "FF-42",
+      "title": "Notification bell and list",
+      "criteria": [
+        "Unread count, list, and mark as read",
+        "Each notification links to its job",
+        "Works for all four roles"
+      ],
+      "week": 10,
+      "sprint": 4,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Midterm",
+      "goal": "Every role sees its notifications in the app.",
+      "references": "REQ-NTF-01",
+      "dependsOn": "FF-46",
+      "requirementIds": "REQ-NTF-01",
+      "branch": "feature/notification-bell-and-list"
+    },
+    {
+      "key": "FF-43",
+      "title": "Technician job workflow screens",
+      "criteria": [
+        "Buttons for En Route, Arrived, In Progress, and Completed, with timestamps",
+        "Only the next valid status is offered",
+        "The customer address is shown only after the technician accepts"
+      ],
+      "week": 9,
+      "sprint": 4,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Technicians update the job status step by step.",
+      "references": "REQ-TEC-04",
+      "dependsOn": "FF-45",
+      "requirementIds": "REQ-TEC-04",
+      "branch": "feature/technician-job-workflow-screens"
+    },
+    {
+      "key": "FF-44",
+      "title": "Before and after proof photo upload",
+      "criteria": [
+        "Before and after photos are required to mark a job Completed",
+        "File type and size checked; stored privately and shown through signed links",
+        "Customer and Coordinator can view the job photos"
+      ],
+      "week": 10,
+      "sprint": 4,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Completed work is backed by photo proof.",
+      "references": "REQ-TEC-05, SEC-07",
+      "dependsOn": "FF-43, FF-45",
+      "requirementIds": "REQ-TEC-05, SEC-07",
+      "branch": "feature/before-and-after-proof-photo"
+    },
+    {
+      "key": "FF-45",
+      "title": "Status transition rules and job photos table",
+      "criteria": [
+        "Allowed transitions enforced on the server (SRS Section 5)",
+        "Every transition stored with actor and timestamp",
+        "job_photos table created with RLS"
+      ],
+      "week": 9,
+      "sprint": 4,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Job status can only move through valid steps and is fully recorded.",
+      "references": "REQ-TEC-04, BR-07",
+      "dependsOn": "FF-37",
+      "requirementIds": "REQ-TEC-04, BR-07",
+      "branch": "feature/status-transition-rules-and-job"
+    },
+    {
+      "key": "FF-46",
+      "title": "Realtime updates and notifications",
+      "criteria": [
+        "notifications table with RLS (own rows only)",
+        "Notifications created for offers, assignment, and status changes",
+        "Realtime subscription works, with a polling fallback"
+      ],
+      "week": 9,
+      "sprint": 4,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Users are notified of important events as they happen.",
+      "references": "REQ-NTF-01, REQ-NTF-03",
+      "dependsOn": "FF-45",
+      "requirementIds": "REQ-NTF-01, REQ-NTF-03",
+      "branch": "feature/realtime-updates-and-notifications"
+    },
+    {
+      "key": "FF-47",
+      "title": "Cancellation fees, no-show re-dispatch, and strikes",
+      "criteria": [
+        "Free cancellation at least 24 hours before; the fee applies afterwards",
+        "A technician cancellation or no-show triggers re-dispatch and notifies the customer",
+        "A strike is recorded; three strikes in 30 days flag the technician for review"
+      ],
+      "week": 10,
+      "sprint": 4,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Midterm",
+      "goal": "Cancellations and no-shows follow the business rules without leaving jobs stuck.",
+      "references": "REQ-BKG-06, BR-04, BR-05, REL-01",
+      "dependsOn": "FF-37, FF-45",
+      "requirementIds": "REQ-BKG-06, BR-04, BR-05, REL-01",
+      "branch": "feature/cancellation-fees-no-show-re"
+    },
+    {
+      "key": "FF-48",
+      "title": "Integration testing, midterm demo, and test report",
+      "criteria": [
+        "End-to-end test: book, match, accept, perform, and complete with photos",
+        "Test report with results and open bugs",
+        "Midterm demo script and progress report"
+      ],
+      "week": 10,
+      "sprint": 4,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Midterm",
+      "goal": "Release R1 is verified and demonstrated.",
+      "references": "Project Plan Section 5",
+      "dependsOn": "FF-44, FF-47",
+      "requirementIds": "",
+      "branch": "docs/integration-testing-midterm-demo-and"
+    },
+    {
+      "key": "FF-49",
+      "title": "Customer payment submission and receipt",
+      "criteria": [
+        "Choose Cash, GCash, or Bank Transfer; enter a reference number or upload proof",
+        "Status shows Submitted, Verified, or Rejected",
+        "Printable receipt page for verified payments"
+      ],
+      "week": 12,
+      "sprint": 5,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Customers submit payment details and receive a receipt.",
+      "references": "REQ-CUS-09, REQ-PAY-01, REQ-PAY-05",
+      "dependsOn": "FF-54",
+      "requirementIds": "REQ-CUS-09, REQ-PAY-01, REQ-PAY-05",
+      "branch": "feature/customer-payment-submission-and-receipt"
+    },
+    {
+      "key": "FF-50",
+      "title": "Change-order approval screen",
+      "criteria": [
+        "Shows reason, amount, photo, and the new total",
+        "Approve or reject; work cannot continue until a decision is made",
+        "Decision recorded with the time"
+      ],
+      "week": 11,
+      "sprint": 5,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Pre-Final",
+      "goal": "Customers approve or reject extra charges before extra work begins.",
+      "references": "REQ-CUS-06, BR-01",
+      "dependsOn": "FF-54",
+      "requirementIds": "REQ-CUS-06, BR-01",
+      "branch": "feature/change-order-approval-screen"
+    },
+    {
+      "key": "FF-51",
+      "title": "Technician change-order form",
+      "criteria": [
+        "Form with reason, amount, and optional photo",
+        "The job status becomes Pending Change Approval",
+        "The technician sees the customer's decision"
+      ],
+      "week": 11,
+      "sprint": 5,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Pre-Final",
+      "goal": "Technicians propose extra charges through the app.",
+      "references": "REQ-TEC-06",
+      "dependsOn": "FF-54",
+      "requirementIds": "REQ-TEC-06",
+      "branch": "feature/technician-change-order-form"
+    },
+    {
+      "key": "FF-52",
+      "title": "Technician earnings dashboard",
+      "criteria": [
+        "Jobs listed with price, commission, net earnings, and settlement status",
+        "Weekly totals",
+        "A technician sees only their own data"
+      ],
+      "week": 12,
+      "sprint": 5,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Technicians see what they earned and what was deducted.",
+      "references": "REQ-TEC-07",
+      "dependsOn": "FF-55",
+      "requirementIds": "REQ-TEC-07",
+      "branch": "feature/technician-earnings-dashboard"
+    },
+    {
+      "key": "FF-53",
+      "title": "Coordinator payment verification and settlement screens",
+      "criteria": [
+        "Queue of submitted payments; mark Verified or Rejected with a reason",
+        "Weekly settlement groups verified jobs and marks them Settled",
+        "Every action appears in the audit log"
+      ],
+      "week": 12,
+      "sprint": 5,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Pre-Final",
+      "goal": "The Coordinator verifies payments and settles technician accounts weekly.",
+      "references": "REQ-COR-03, REQ-COR-04",
+      "dependsOn": "FF-55, FF-56",
+      "requirementIds": "REQ-COR-03, REQ-COR-04",
+      "branch": "feature/coordinator-payment-verification-and-settlement"
+    },
+    {
+      "key": "FF-54",
+      "title": "Change orders and payments tables",
+      "criteria": [
+        "Tables change_orders and payments with RLS",
+        "Payment methods limited to Cash, GCash, and Bank Transfer",
+        "A customer sees own payments; the Coordinator can verify"
+      ],
+      "week": 11,
+      "sprint": 5,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "The data model for extra charges and payments exists with RLS.",
+      "references": "REQ-PAY-01, SEC-02",
+      "dependsOn": "FF-45",
+      "requirementIds": "REQ-PAY-01, SEC-02",
+      "branch": "feature/change-orders-and-payments-tables"
+    },
+    {
+      "key": "FF-55",
+      "title": "Commission ledger and settlements tables",
+      "criteria": [
+        "Tables commission_ledger and settlements with RLS",
+        "Price, rate, and commission stored as a snapshot per job",
+        "A technician reads only their own ledger rows"
+      ],
+      "week": 11,
+      "sprint": 5,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Commission and payouts are stored accurately per job.",
+      "references": "REQ-PAY-02, REQ-PAY-04",
+      "dependsOn": "FF-54",
+      "requirementIds": "REQ-PAY-02, REQ-PAY-04",
+      "branch": "feature/commission-ledger-and-settlements-tables"
+    },
+    {
+      "key": "FF-56",
+      "title": "Commission calculation and job-closing rules",
+      "criteria": [
+        "Commission equals the final price (with approved change orders) times the applicable rate",
+        "A job closes only after customer confirmation and verified payment",
+        "Unit tests for rate, rounding, and change-order cases"
+      ],
+      "week": 12,
+      "sprint": 5,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Pre-Final",
+      "goal": "Commission is computed automatically and jobs close only when fully verified.",
+      "references": "REQ-PAY-02, REQ-PAY-03, BR-02, BR-07",
+      "dependsOn": "FF-55",
+      "requirementIds": "REQ-PAY-02, REQ-PAY-03, BR-02, BR-07",
+      "branch": "feature/commission-calculation-and-job-closing"
+    },
+    {
+      "key": "FF-57",
+      "title": "Payment test cases and Sprint 5 report",
+      "criteria": [
+        "Test cases for payment, change order, cancellation fee, and settlement",
+        "Results recorded with date and tester",
+        "Sprint review held and progress report written"
+      ],
+      "week": 12,
+      "sprint": 5,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Pre-Final",
+      "goal": "The money flow is tested and documented.",
+      "references": "REQ-PAY-01 to 05",
+      "dependsOn": "FF-53, FF-56",
+      "requirementIds": "REQ-PAY-01",
+      "branch": "docs/payment-test-cases-and-sprint"
+    },
+    {
+      "key": "FF-58",
+      "title": "Completion confirmation and rating screens",
+      "criteria": [
+        "Customer confirms completion after viewing the proof photos",
+        "Rating from 1 to 5 with an optional comment",
+        "Average rating shown on the technician profile"
+      ],
+      "week": 13,
+      "sprint": 6,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Customers confirm finished work and rate the technician.",
+      "references": "REQ-CUS-08",
+      "dependsOn": "FF-64",
+      "requirementIds": "REQ-CUS-08",
+      "branch": "feature/completion-confirmation-and-rating-screens"
+    },
+    {
+      "key": "FF-59",
+      "title": "Warranty claim form",
+      "criteria": [
+        "Warranty expiry date shown on completed jobs",
+        "Claim form with description and photos, available only within the warranty period",
+        "Claim status visible to the customer"
+      ],
+      "week": 13,
+      "sprint": 6,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Pre-Final",
+      "goal": "Customers claim warranty on completed jobs within the warranty period.",
+      "references": "REQ-CUS-10, REQ-WAR-01",
+      "dependsOn": "FF-65",
+      "requirementIds": "REQ-CUS-10, REQ-WAR-01",
+      "branch": "feature/warranty-claim-form"
+    },
+    {
+      "key": "FF-60",
+      "title": "AI photo upload and suggestion UI",
+      "criteria": [
+        "Up to 3 photos with a consent notice; type and size checked",
+        "Suggestion shown as advice with accept or override; the price comes from the chosen tier",
+        "Safety warning shown and the job marked Urgent when flagged"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 8,
+      "period": "Pre-Final",
+      "goal": "Customers get an advisory tier suggestion from their photos while booking.",
+      "references": "REQ-AI-01, REQ-AI-03, REQ-AI-05",
+      "dependsOn": "FF-62",
+      "requirementIds": "REQ-AI-01, REQ-AI-03, REQ-AI-05",
+      "branch": "feature/ai-photo-upload-and-suggestion"
+    },
+    {
+      "key": "FF-61",
+      "title": "Coordinator claim and dispute screens",
+      "criteria": [
+        "Review claims, assign a rework technician, or close with a note",
+        "A disputed job cannot be closed",
+        "The customer is notified of the outcome"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "The Coordinator resolves warranty claims and disputes.",
+      "references": "REQ-COR-05, REQ-WAR-02",
+      "dependsOn": "FF-64, FF-65",
+      "requirementIds": "REQ-COR-05, REQ-WAR-02",
+      "branch": "feature/coordinator-claim-and-dispute-screens"
+    },
+    {
+      "key": "FF-62",
+      "title": "Server-side AI route",
+      "criteria": [
+        "Input validated; result contains category, likely issue, suggested tier, confidence, safety flag, and follow-up questions",
+        "20-second timeout with fallback to manual tier selection",
+        "The key stays on the server; no personal identifiers in the prompt"
+      ],
+      "week": 13,
+      "sprint": 6,
+      "owner": "Support Dev",
+      "track": "Backend",
+      "priority": "S",
+      "estimate": 8,
+      "period": "Pre-Final",
+      "goal": "A secure server route returns a structured pre-assessment from photos and text.",
+      "references": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06",
+      "dependsOn": "FF-07",
+      "requirementIds": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06",
+      "branch": "feature/server-side-ai-route"
+    },
+    {
+      "key": "FF-63",
+      "title": "AI hint on technician job view",
+      "criteria": [
+        "Summary shown and labeled as a suggestion",
+        "Hidden when no assessment exists",
+        "Does not change the price"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 2,
+      "period": "Pre-Final",
+      "goal": "Technicians see the AI summary as a helpful hint.",
+      "references": "REQ-TEC-08",
+      "dependsOn": "FF-62",
+      "requirementIds": "REQ-TEC-08",
+      "branch": "feature/ai-hint-on-technician-job"
+    },
+    {
+      "key": "FF-64",
+      "title": "Reviews and warranty claims tables",
+      "criteria": [
+        "Tables reviews and warranty_claims with RLS",
+        "One review per completed job, by its customer only",
+        "Average rating feeds the matching score"
+      ],
+      "week": 13,
+      "sprint": 6,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Ratings and claims are stored securely and feed matching.",
+      "references": "REQ-CUS-08, REQ-CUS-10, SEC-02",
+      "dependsOn": "FF-56",
+      "requirementIds": "REQ-CUS-08, REQ-CUS-10, SEC-02",
+      "branch": "feature/reviews-and-warranty-claims-tables"
+    },
+    {
+      "key": "FF-65",
+      "title": "Warranty period logic and claim linkage",
+      "criteria": [
+        "Warranty end date set at completion from the tier",
+        "A valid claim creates a linked ticket at no extra charge",
+        "A claim after expiry is rejected with a clear message"
+      ],
+      "week": 13,
+      "sprint": 6,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "Warranty is enforced automatically.",
+      "references": "REQ-WAR-01, REQ-WAR-02, BR-03",
+      "dependsOn": "FF-64",
+      "requirementIds": "REQ-WAR-01, REQ-WAR-02, BR-03",
+      "branch": "feature/warranty-period-logic-and-claim"
+    },
+    {
+      "key": "FF-66",
+      "title": "Auto-confirm scheduled job",
+      "criteria": [
+        "Completed jobs auto-confirm after 48 hours when there is no dispute",
+        "Safe to run twice",
+        "The customer is notified"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Pre-Final",
+      "goal": "Jobs do not stay unconfirmed forever.",
+      "references": "BR-07, REL-02",
+      "dependsOn": "FF-56",
+      "requirementIds": "BR-07, REL-02",
+      "branch": "feature/auto-confirm-scheduled-job"
+    },
+    {
+      "key": "FF-67",
+      "title": "AI limits, logging, and kill switch",
+      "criteria": [
+        "ai_assessments table logs each result and whether it was accepted or overridden",
+        "Limit of 5 assessments per user per day",
+        "A switch disables AI without affecting booking"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "AI use is controlled, logged, and can be turned off safely.",
+      "references": "REQ-AI-06, REQ-AI-07, ETH-03",
+      "dependsOn": "FF-62",
+      "requirementIds": "REQ-AI-06, REQ-AI-07, ETH-03",
+      "branch": "feature/ai-limits-logging-and-kill"
+    },
+    {
+      "key": "FF-68",
+      "title": "AI evaluation and Pre-Final report",
+      "criteria": [
+        "About 30 labeled sample cases evaluated",
+        "Match rate and failure patterns written up",
+        "Release R2 demo and Pre-Final progress report"
+      ],
+      "week": 14,
+      "sprint": 6,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Pre-Final",
+      "goal": "AI accuracy is measured and Release R2 is demonstrated.",
+      "references": "Project Plan Section 8",
+      "dependsOn": "FF-60, FF-67",
+      "requirementIds": "",
+      "branch": "docs/ai-evaluation-and-pre-final"
+    },
+    {
+      "key": "FF-69",
+      "title": "Subscription screens",
+      "criteria": [
+        "Browse plans and subscribe a property",
+        "View upcoming visits and invoice status",
+        "Pause or cancel a subscription"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 8,
+      "period": "Final",
+      "goal": "Landlords and offices subscribe to a maintenance plan.",
+      "references": "REQ-CUS-12, REQ-SUB-02, REQ-SUB-05",
+      "dependsOn": "FF-75",
+      "requirementIds": "REQ-CUS-12, REQ-SUB-02, REQ-SUB-05",
+      "branch": "feature/subscription-screens"
+    },
+    {
+      "key": "FF-70",
+      "title": "Landlord multi-property view",
+      "criteria": [
+        "Properties and units listed with job history for each",
+        "Filter by property and status",
+        "Only the owner's properties are visible"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Landlords manage several properties in one place.",
+      "references": "REQ-CUS-11",
+      "dependsOn": "FF-69",
+      "requirementIds": "REQ-CUS-11",
+      "branch": "feature/landlord-multi-property-view"
+    },
+    {
+      "key": "FF-71",
+      "title": "Admin dashboard",
+      "criteria": [
+        "Jobs by status, revenue, commission, average rating, repeat customers, and technician utilization",
+        "Date range filter",
+        "Visible to the Admin only"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "FE Lead",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "The Admin sees business performance at a glance.",
+      "references": "REQ-ADM-06",
+      "dependsOn": "FF-77",
+      "requirementIds": "REQ-ADM-06",
+      "branch": "feature/admin-dashboard"
+    },
+    {
+      "key": "FF-72",
+      "title": "Audit log viewer",
+      "criteria": [
+        "Read-only table filterable by actor, action, and date",
+        "No edit or delete controls",
+        "Visible to the Admin only"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "The Admin reviews every critical change.",
+      "references": "REQ-ADM-05",
+      "dependsOn": "FF-27",
+      "requirementIds": "REQ-ADM-05",
+      "branch": "feature/audit-log-viewer"
+    },
+    {
+      "key": "FF-73",
+      "title": "Admin settings for commission and fees",
+      "criteria": [
+        "Set default and per-category commission, cancellation fee, and strike limit",
+        "Every change is recorded in the audit log",
+        "A new rate applies only to new jobs"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "The Admin controls commission rates, fees, and strike limits.",
+      "references": "REQ-ADM-04, REQ-PAY-04",
+      "dependsOn": "FF-56",
+      "requirementIds": "REQ-ADM-04, REQ-PAY-04",
+      "branch": "feature/admin-settings-for-commission-and"
+    },
+    {
+      "key": "FF-74",
+      "title": "Email notifications",
+      "criteria": [
+        "Emails for booking confirmation, assignment, and completion",
+        "The email provider key is kept server-side",
+        "An email failure does not block the booking"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "Backend",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Customers receive emails for key events.",
+      "references": "REQ-NTF-02",
+      "dependsOn": "FF-46",
+      "requirementIds": "REQ-NTF-02",
+      "branch": "feature/email-notifications"
+    },
+    {
+      "key": "FF-75",
+      "title": "Subscription tables and scheduled visits",
+      "criteria": [
+        "Tables subscription_plans, subscriptions, and subscription_visits with RLS",
+        "A scheduled job creates visits a set number of days in advance",
+        "Created visits use normal dispatch; running twice creates no duplicates"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "BE Lead",
+      "track": "Database",
+      "priority": "S",
+      "estimate": 8,
+      "period": "Final",
+      "goal": "Subscriptions generate visits automatically.",
+      "references": "REQ-SUB-01, REQ-SUB-02, REQ-SUB-03",
+      "dependsOn": "FF-37",
+      "requirementIds": "REQ-SUB-01, REQ-SUB-02, REQ-SUB-03",
+      "branch": "feature/subscription-tables-and-scheduled-visits"
+    },
+    {
+      "key": "FF-76",
+      "title": "Invoice tagging and overdue pause",
+      "criteria": [
+        "The Coordinator tags invoices Paid or Overdue",
+        "An overdue subscription pauses new visits",
+        "Status changes are audit-logged"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Subscription billing status controls visits.",
+      "references": "REQ-SUB-04",
+      "dependsOn": "FF-75",
+      "requirementIds": "REQ-SUB-04",
+      "branch": "feature/invoice-tagging-and-overdue-pause"
+    },
+    {
+      "key": "FF-77",
+      "title": "Report queries and strike suspension",
+      "criteria": [
+        "Aggregated report queries run under 500 ms on seeded data",
+        "A technician is suspended automatically at the strike limit",
+        "The Coordinator is notified"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "S",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Dashboard data is fast and repeated no-shows are handled automatically.",
+      "references": "REQ-ADM-06, REQ-COR-06, PER-02",
+      "dependsOn": "FF-47",
+      "requirementIds": "REQ-ADM-06, REQ-COR-06, PER-02",
+      "branch": "feature/report-queries-and-strike-suspension"
+    },
+    {
+      "key": "FF-78",
+      "title": "Security checklist, regression test, and feature freeze",
+      "criteria": [
+        "RLS tested for every table and role; no secrets in the repository",
+        "Regression test across all four roles",
+        "Release R3 merged into main and the feature freeze announced"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Release R3 is verified and the feature freeze begins.",
+      "references": "SEC-01 to 07",
+      "dependsOn": "FF-69 to FF-77",
+      "requirementIds": "SEC-01 to 07",
+      "branch": "docs/security-checklist-regression-test-and"
+    },
+    {
+      "key": "FF-79",
+      "title": "UAT execution and bug log",
+      "criteria": [
+        "At least 5 customers and 3 technicians complete guided scenarios",
+        "Feedback form collected and bug log created",
+        "UAT report written"
+      ],
+      "week": 17,
+      "sprint": 8,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Final",
+      "goal": "Real users validate the system.",
+      "references": "Project Plan Section 8",
+      "dependsOn": "FF-78",
+      "requirementIds": "",
+      "branch": "docs/uat-execution-and-bug-log"
+    },
+    {
+      "key": "FF-80",
+      "title": "Bug fixes and performance tuning",
+      "criteria": [
+        "All Must-priority and high-severity bugs closed",
+        "Page load under 2.5 seconds; queries under 500 ms",
+        "Regression retested after the fixes"
+      ],
+      "week": 17,
+      "sprint": 8,
+      "owner": "FE Lead and BE Lead",
+      "track": "UI and Backend",
+      "priority": "M",
+      "estimate": 8,
+      "period": "Final",
+      "goal": "Defects from UAT are fixed and performance targets are met.",
+      "references": "PER-01, PER-02",
+      "dependsOn": "FF-79",
+      "requirementIds": "PER-01, PER-02",
+      "branch": "feature/bug-fixes-and-performance-tuning"
+    },
+    {
+      "key": "FF-81",
+      "title": "Production deployment",
+      "criteria": [
+        "Project Manager merges dev into main; live site verified",
+        "Production environment variables checked and test data cleaned",
+        "Database schema and seed backup saved"
+      ],
+      "week": 18,
+      "sprint": 8,
+      "owner": "BE Lead",
+      "track": "Backend",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "The final system is live and stable.",
+      "references": "PER-04",
+      "dependsOn": "FF-80",
+      "requirementIds": "PER-04",
+      "branch": "feature/production-deployment"
+    },
+    {
+      "key": "FF-82",
+      "title": "User manuals",
+      "criteria": [
+        "One manual each for Customer, Technician, Coordinator, and Admin",
+        "Screenshots from the live system",
+        "Reviewed by a teammate"
+      ],
+      "week": 18,
+      "sprint": 8,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "Each role has a clear guide to using the system.",
+      "references": "Project Plan Section 7",
+      "dependsOn": "FF-81",
+      "requirementIds": "",
+      "branch": "docs/user-manuals"
+    },
+    {
+      "key": "FF-83",
+      "title": "Final report and technical documentation",
+      "criteria": [
+        "Final report covering requirements, design, testing, UAT, and AI evaluation",
+        "Technical documentation: architecture, database, and deployment",
+        "Links to the source code and live site"
+      ],
+      "week": 18,
+      "sprint": 8,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 5,
+      "period": "Final",
+      "goal": "The project is fully documented for evaluation.",
+      "references": "Project Plan Section 7",
+      "dependsOn": "FF-79",
+      "requirementIds": "",
+      "branch": "docs/final-report-and-technical-documentation"
+    },
+    {
+      "key": "FF-84",
+      "title": "Demo video and defense",
+      "criteria": [
+        "Demo video covering the main flow of each role",
+        "Defense slides prepared and rehearsed by all members",
+        "Final retrospective held"
+      ],
+      "week": 18,
+      "sprint": 8,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "The team presents the finished system.",
+      "references": "Project Plan Section 7",
+      "dependsOn": "FF-82, FF-83",
+      "requirementIds": "",
+      "branch": "docs/demo-video-and-defense"
+    }
+  ]
+}
