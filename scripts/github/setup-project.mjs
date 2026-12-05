@@ -162,16 +162,22 @@ step("1. Repository", () => {
     rest("POST", `repos/${REPO}/git/refs`, { ref: "refs/heads/dev", sha: main.object.sha });
     log("  created branch dev from main");
   }
+  // Squash merges for feature PRs into dev; merge commits for dev → main releases.
   rest("PATCH", `repos/${REPO}`, { default_branch: "dev", delete_branch_on_merge: true,
-    has_projects: true, has_issues: true });
+    has_projects: true, has_issues: true, allow_squash_merge: true, allow_merge_commit: true,
+    allow_rebase_merge: false, squash_merge_commit_title: "PR_TITLE" });
   log("  default branch set to dev");
   for (const b of ["main", "dev"]) {
+    // See docs/pm/repository-settings.md. enforce_admins is off so the repo admin (PM) can
+    // bypass in an emergency; everyone else must go through a reviewed PR with green CI.
     const ok = tryStep(`protect ${b}`, () => rest("PUT", `repos/${REPO}/branches/${b}/protection`, {
-      required_status_checks: null, enforce_admins: true, restrictions: null,
-      required_pull_request_reviews: { required_approving_review_count: 1, dismiss_stale_reviews: true },
-      allow_force_pushes: false, allow_deletions: false,
+      required_status_checks: { strict: true, contexts: ["check"] },
+      enforce_admins: false, restrictions: null,
+      required_pull_request_reviews: { required_approving_review_count: 1, dismiss_stale_reviews: true,
+        require_code_owner_reviews: false },
+      allow_force_pushes: false, allow_deletions: false, required_conversation_resolution: true,
     }));
-    if (ok) log(`  protected ${b}: PR + 1 approval, no direct pushes`);
+    if (ok) log(`  protected ${b}: PR + 1 approval + CI "check", no direct or force pushes`);
     else warn(`Branch protection for ${b} needs a public repo or GitHub Pro/Team for private repos.`);
   }
   for (const [role, user] of Object.entries(team)) {
