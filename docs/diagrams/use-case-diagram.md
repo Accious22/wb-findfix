@@ -25,10 +25,14 @@ flowchart LR
         ADM(["Administration<br/>UC-28 to UC-32"])
         SYS(["Automatic<br/>UC-33 to UC-37"])
     end
-    Customer --- ACC & CUS
-    Technician --- ACC & TEC
-    Coordinator --- ACC & OPS
-    Admin --- ACC & ADM
+    Customer --- ACC
+    Customer --- CUS
+    Technician --- ACC
+    Technician --- TEC
+    Coordinator --- ACC
+    Coordinator --- OPS
+    Admin --- ACC
+    Admin --- ADM
     Scheduler --- SYS
     CUS --- AI
     SYS --- Email
@@ -58,11 +62,23 @@ flowchart LR
         UC15([UC-15 Subscribe to maintenance plan])
         UC33([UC-33 Match and dispatch technician])
     end
-    Customer --- UC01 & UC02 & UC03 & UC04 & UC05 & UC06 & UC08
-    Customer --- UC09 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15
-    UC07 -. "«extend»" .-> UC06
-    UC06 -. "«include»" .-> UC33
-    UC10 -. "«include»" .-> UC33
+    Customer --- UC01
+    Customer --- UC02
+    Customer --- UC03
+    Customer --- UC04
+    Customer --- UC05
+    Customer --- UC06
+    Customer --- UC08
+    Customer --- UC09
+    Customer --- UC10
+    Customer --- UC11
+    Customer --- UC12
+    Customer --- UC13
+    Customer --- UC14
+    Customer --- UC15
+    UC07 -.->|«extend»| UC06
+    UC06 -.->|«include»| UC33
+    UC10 -.->|«include»| UC33
     UC07 --- AI
 ```
 
@@ -82,9 +98,16 @@ flowchart LR
         UC21([UC-21 View jobs and earnings])
         UC37([UC-37 Send notifications])
     end
-    Technician --- UC02 & UC03 & UC16 & UC17 & UC18 & UC19 & UC20 & UC21
-    UC18 -. "«include»" .-> UC37
-    UC19 -. "«include»" .-> UC37
+    Technician --- UC02
+    Technician --- UC03
+    Technician --- UC16
+    Technician --- UC17
+    Technician --- UC18
+    Technician --- UC19
+    Technician --- UC20
+    Technician --- UC21
+    UC18 -.->|«include»| UC37
+    UC19 -.->|«include»| UC37
 ```
 
 ## Coordinator and Admin
@@ -107,8 +130,19 @@ flowchart LR
         UC31([UC-31 Configure commission, fees, settings])
         UC32([UC-32 View dashboard and audit log])
     end
-    Coordinator --- UC02 & UC22 & UC23 & UC24 & UC25 & UC26 & UC27
-    Admin --- UC02 & UC28 & UC29 & UC30 & UC31 & UC32
+    Coordinator --- UC02
+    Coordinator --- UC22
+    Coordinator --- UC23
+    Coordinator --- UC24
+    Coordinator --- UC25
+    Coordinator --- UC26
+    Coordinator --- UC27
+    Admin --- UC02
+    Admin --- UC28
+    Admin --- UC29
+    Admin --- UC30
+    Admin --- UC31
+    Admin --- UC32
 ```
 
 ## Automatic (Scheduler and system)
@@ -124,10 +158,12 @@ flowchart LR
         UC36([UC-36 Generate subscription visits])
         UC37([UC-37 Send notifications])
     end
-    Scheduler --- UC34 & UC35 & UC36
-    UC34 -. "«include»" .-> UC33
-    UC36 -. "«include»" .-> UC33
-    UC33 -. "«include»" .-> UC37
+    Scheduler --- UC34
+    Scheduler --- UC35
+    Scheduler --- UC36
+    UC34 -.->|«include»| UC33
+    UC36 -.->|«include»| UC33
+    UC33 -.->|«include»| UC37
     UC37 --- Email
 ```
 
