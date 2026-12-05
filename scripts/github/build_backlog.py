@@ -78,11 +78,8 @@ for iss in json.loads(raw):
 # Cited by an issue, but the review (PR #86, items C1-C5) found the issue does not build all of it.
 # Remove an entry once the missing work has its own issue or criterion.
 PARTIAL = {
-    "REQ-ADM-01": "FF-17 only seeds test accounts; no Admin screen to create, update, or deactivate users",
-    "REQ-SUB-01": "FF-75 creates the tables; no Admin screen to define plans",
-    "REQ-SUB-04": "FF-76 is backend only; no Coordinator screen to tag invoices",
-    "REQ-AI-04": "FF-62 falls back to manual tier selection but does not flag the job for Coordinator review",
-    "REQ-CUS-07": "FF-41 is UI only; reschedule re-matching (SRS v1.1 BR-04) is not in FF-47",
+    # "REQ-XXX-00": "what the citing issue does not build",
+    # All five entries from the review were resolved by FF-85 to FF-88 and added criteria (PR #89).
 }
 
 def status(rid):
