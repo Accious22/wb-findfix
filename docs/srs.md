@@ -367,13 +367,13 @@ RLS summary: Customers read and write only their own properties, jobs, and payme
 | Sprint (Weeks) | Requirements Delivered |
 |---|---|
 | S0 (1-2) | Planning and design: SRS, wireframes, ERD, use case diagram, DFD, product backlog |
-| S1 (3-4) | REQ-AUTH-01 to 03, REQ-ADM-01, 02, SEC-01, 02, 05, 06 |
-| S2 (5-6) | REQ-ADM-03, 05, 07, REQ-CUS-01 to 04, 11, SEC-03, 04 |
+| S1 (3-4) | REQ-AUTH-01 to 03, REQ-ADM-02, SEC-01, 02, 05, 06 |
+| S2 (5-6) | REQ-ADM-01, 03, 05, 07, REQ-CUS-01 to 04, SEC-03, 04 |
 | S3 (7-8) | REQ-TEC-01 to 03, REQ-COR-01, 02, REQ-BKG-01 to 05, SEC-07 |
 | S4 (9-10) | REQ-TEC-04, 05, REQ-CUS-05, 07, REQ-BKG-06, 07, REQ-NTF-01, 03 |
 | S5 (11-12) | REQ-TEC-06, 07, REQ-CUS-06, 09, REQ-COR-03, 04, REQ-PAY-01 to 05 |
 | S6 (13-14) | REQ-CUS-08, 10, REQ-COR-05, REQ-WAR-01, 02, REQ-AI-01 to 07, REQ-TEC-08 |
-| S7 (15-16) | REQ-SUB-01 to 05, REQ-CUS-12, REQ-ADM-04, 06, REQ-COR-06, REQ-NTF-02, REQ-AUTH-04 |
+| S7 (15-16) | REQ-CUS-11, REQ-SUB-01 to 05, REQ-CUS-12, REQ-ADM-04, 06, REQ-COR-06, REQ-NTF-02, REQ-AUTH-04 |
 | S8 (17-18) | User acceptance testing, bug fixes, documentation, final deployment |
 
 ## 9. Revision History
