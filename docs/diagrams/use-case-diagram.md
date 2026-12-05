@@ -2,7 +2,7 @@
 
 **Issue:** FF-04 | **Source:** SRS v1.1 Sections 2 and 3 | **Version:** 1.0 (December 6, 2026)
 
-The diagram uses Mermaid, which GitHub renders on this page. Actors are on the left and outside the system box; use cases (ovals) are inside it. Each use case lists the requirements it covers in the table below.
+The diagram uses Mermaid, which GitHub renders on this page. Actors (rectangles) are outside the system box; use cases (rounded boxes, the Mermaid stand-in for UML ovals) are inside it. Each use case lists the requirements it covers in the table below.
 
 ## Overview
 
@@ -10,20 +10,20 @@ Each actor's use cases are drawn in its own diagram below so each stays readable
 
 ```mermaid
 flowchart LR
-    Customer(["Customer"])
-    Technician(["Technician"])
-    Coordinator(["Coordinator"])
-    Admin(["Admin"])
-    Scheduler(["Scheduler<br/>(system time)"])
-    AI(["AI Provider"])
-    Email(["Email Provider"])
+    Customer["Customer"]
+    Technician["Technician"]
+    Coordinator["Coordinator"]
+    Admin["Admin"]
+    Scheduler["Scheduler<br/>(system time)"]
+    AI["AI Provider"]
+    Email["Email Provider"]
     subgraph FindFIX["FindFIX System"]
-        ACC(["Account<br/>UC-01 to UC-04"])
-        CUS(["Booking and service<br/>UC-05 to UC-15"])
-        TEC(["Technician work<br/>UC-16 to UC-21"])
-        OPS(["Operations<br/>UC-22 to UC-27"])
-        ADM(["Administration<br/>UC-28 to UC-32"])
-        SYS(["Automatic<br/>UC-33 to UC-37"])
+        ACC["Account<br/>UC-01 to UC-04"]
+        CUS["Booking and service<br/>UC-05 to UC-15"]
+        TEC["Technician work<br/>UC-16 to UC-21"]
+        OPS["Operations<br/>UC-22 to UC-27"]
+        ADM["Administration<br/>UC-28 to UC-32"]
+        SYS["Automatic<br/>UC-33 to UC-37"]
     end
     Customer --- ACC
     Customer --- CUS
@@ -42,25 +42,25 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Customer(["Customer<br/>(homeowner, tenant,<br/>landlord, office)"])
-    AI(["AI Provider"])
+    Customer["Customer<br/>(homeowner, tenant,<br/>landlord, office)"]
+    AI["AI Provider"]
     subgraph FindFIX["FindFIX System"]
-        UC01([UC-01 Register])
-        UC02([UC-02 Log in])
-        UC03([UC-03 Manage own profile])
-        UC04([UC-04 Reset password])
-        UC05([UC-05 Browse service catalog])
-        UC06([UC-06 Book a service])
-        UC07([UC-07 Get AI tier suggestion])
-        UC08([UC-08 Track job])
-        UC09([UC-09 Approve or reject change order])
-        UC10([UC-10 Cancel or reschedule job])
-        UC11([UC-11 Confirm completion and rate])
-        UC12([UC-12 Submit payment])
-        UC13([UC-13 File warranty claim or dispute])
-        UC14([UC-14 Manage properties])
-        UC15([UC-15 Subscribe to maintenance plan])
-        UC33([UC-33 Match and dispatch technician])
+        UC01("UC-01 Register")
+        UC02("UC-02 Log in")
+        UC03("UC-03 Manage own profile")
+        UC04("UC-04 Reset password")
+        UC05("UC-05 Browse service catalog")
+        UC06("UC-06 Book a service")
+        UC07("UC-07 Get AI tier suggestion")
+        UC08("UC-08 Track job")
+        UC09("UC-09 Approve or reject change order")
+        UC10("UC-10 Cancel or reschedule job")
+        UC11("UC-11 Confirm completion and rate")
+        UC12("UC-12 Submit payment")
+        UC13("UC-13 File warranty claim or dispute")
+        UC14("UC-14 Manage properties")
+        UC15("UC-15 Subscribe to maintenance plan")
+        UC33("UC-33 Match and dispatch technician")
     end
     Customer --- UC01
     Customer --- UC02
@@ -86,17 +86,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Technician(["Technician"])
+    Technician["Technician"]
     subgraph FindFIX["FindFIX System"]
-        UC02([UC-02 Log in])
-        UC03([UC-03 Manage own profile])
-        UC16([UC-16 Apply as technician])
-        UC17([UC-17 Set availability])
-        UC18([UC-18 Accept or decline offer])
-        UC19([UC-19 Update job status with photos])
-        UC20([UC-20 Propose change order])
-        UC21([UC-21 View jobs and earnings])
-        UC37([UC-37 Send notifications])
+        UC02("UC-02 Log in")
+        UC03("UC-03 Manage own profile")
+        UC16("UC-16 Apply as technician")
+        UC17("UC-17 Set availability")
+        UC18("UC-18 Accept or decline offer")
+        UC19("UC-19 Update job status with photos")
+        UC20("UC-20 Propose change order")
+        UC21("UC-21 View jobs and earnings")
+        UC37("UC-37 Send notifications")
     end
     Technician --- UC02
     Technician --- UC03
@@ -114,21 +114,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Coordinator(["Coordinator"])
-    Admin(["Admin"])
+    Coordinator["Coordinator"]
+    Admin["Admin"]
     subgraph FindFIX["FindFIX System"]
-        UC02([UC-02 Log in])
-        UC22([UC-22 Vet technicians])
-        UC23([UC-23 Dispatch board and manual assignment])
-        UC24([UC-24 Verify payments])
-        UC25([UC-25 Run weekly settlement])
-        UC26([UC-26 Resolve claims and disputes])
-        UC27([UC-27 Tag subscription invoices])
-        UC28([UC-28 Manage user accounts])
-        UC29([UC-29 Manage catalog and prices])
-        UC30([UC-30 Manage areas and plans])
-        UC31([UC-31 Configure commission, fees, settings])
-        UC32([UC-32 View dashboard and audit log])
+        UC02("UC-02 Log in")
+        UC22("UC-22 Vet technicians")
+        UC23("UC-23 Dispatch board and manual assignment")
+        UC24("UC-24 Verify payments")
+        UC25("UC-25 Run weekly settlement")
+        UC26("UC-26 Resolve claims and disputes")
+        UC27("UC-27 Tag subscription invoices")
+        UC28("UC-28 Manage user accounts")
+        UC29("UC-29 Manage catalog and prices")
+        UC30("UC-30 Manage areas and plans")
+        UC31("UC-31 Configure commission, fees, settings")
+        UC32("UC-32 View dashboard and audit log")
     end
     Coordinator --- UC02
     Coordinator --- UC22
@@ -149,14 +149,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Scheduler(["Scheduler<br/>(system time)"])
-    Email(["Email Provider"])
+    Scheduler["Scheduler<br/>(system time)"]
+    Email["Email Provider"]
     subgraph FindFIX["FindFIX System"]
-        UC33([UC-33 Match and dispatch technician])
-        UC34([UC-34 Expire offers and escalate])
-        UC35([UC-35 Auto-confirm after 48 hours])
-        UC36([UC-36 Generate subscription visits])
-        UC37([UC-37 Send notifications])
+        UC33("UC-33 Match and dispatch technician")
+        UC34("UC-34 Expire offers and escalate")
+        UC35("UC-35 Auto-confirm after 48 hours")
+        UC36("UC-36 Generate subscription visits")
+        UC37("UC-37 Send notifications")
     end
     Scheduler --- UC34
     Scheduler --- UC35
