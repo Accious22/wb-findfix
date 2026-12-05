@@ -95,7 +95,7 @@ Requirements such as pricing tiers, matching rules, and AI behavior will be refi
 An issue moves from Backlog to Ready only when:
 
 1. Every SRS requirement it cites is unambiguous: numbers, units, timezone, and defaults are stated.
-2. Every business rule it implements has at least two worked examples with expected results.
+2. Every business rule it implements that calculates a value (a score, fee, commission, or deadline) has at least two worked examples with expected results. The examples are added to the SRS before the issue's sprint starts.
 3. Every table it touches is in the ERD.
 4. The owner has read it and has no open questions.
 

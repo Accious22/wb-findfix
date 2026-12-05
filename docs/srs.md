@@ -198,9 +198,9 @@ Priority: M = Must, S = Should, C = Could.
 ## 4. Business Rules
 
 - BR-01 Fixed pricing: The price of a tier is fixed and includes labor and standard trip. Spare parts are excluded unless stated in the tier. Any extra charge must be a change order approved by the customer in the app.
-- BR-02 Commission: Default 15 percent of the final job price, configurable by the Admin per category. Subscriptions use the plan's commission rate. Commission is calculated when the job is Closed (Section 5). A cancellation fee is paid to the technician as trip compensation, and commission applies to it at the category rate.
+- BR-02 Commission: Default 15 percent of the final job price, configurable by the Admin per category. Subscriptions use the plan's commission rate. Commission on a job price is calculated when the job is Closed (Section 5). A cancellation fee is paid to the technician as trip compensation; commission on it is calculated at the category rate when the Coordinator verifies the fee payment.
 - BR-03 Warranty: Default 7 days for Basic, 14 days for Standard, and 30 days for Complex (editable by the Admin).
-- BR-04 Cancellation and reschedule: Free cancellation or reschedule at least 24 hours before the slot. Within 24 hours, a configurable cancellation fee applies to both. A customer no-show incurs the trip fee. Fees are recorded as a payment on the job and paid to the technician.
+- BR-04 Cancellation and reschedule: Free cancellation or reschedule at least 24 hours before the slot. Within 24 hours, a configurable cancellation fee applies to both. A customer no-show incurs the trip fee. Fees are recorded as a payment on the job and paid to the assigned technician. If no technician is assigned yet (Requested, Awaiting Assignment, or Escalated), the cancellation fee is waived.
 - BR-05 Technician strikes: Late cancellation or no-show adds one strike. Three strikes within 30 days suspends the technician pending Coordinator review.
 - BR-06 Matching: Matching runs in two steps (see the worked examples in Section 4.1).
   - Hard filters: the skill matches the service, the job's barangay is in the technician's service areas, the slot is free, and the technician is Active. A technician who fails any filter is never offered the job.
@@ -227,7 +227,7 @@ Weekly cap = 10. These rows are the expected results for the matching function's
 | 4 | Home barangay, 5 stars (30 ratings), 12 jobs (over the cap), 80% acceptance | 1.0 | 1.0 | 0 | 0.8 | 0.7800 |
 | 5 | Home barangay, 4 stars (10 ratings), 5 jobs, 80% acceptance | 1.0 | 0.75 | 0.5 | 0.8 | 0.8050 |
 | 6 | Home barangay, 3 stars (12 ratings), 1 job, 60% acceptance | 1.0 | 0.5 | 0.9 | 0.6 | 0.7900 |
-| 7 | Service area but not home or neighbor, 5 stars, 0 jobs, 100% acceptance | 0 | 1.0 | 1.0 | 1.0 | 0.6000 |
+| 7 | Service area but not home or neighbor, 5 stars (8 ratings), 0 jobs, 100% acceptance | 0 | 1.0 | 1.0 | 1.0 | 0.6000 |
 
 Expected ranking if all seven pass the hard filters: 1, 3, 5, 2, 6, 4, 7. Only 1, 3, and 5 receive offers.
 
@@ -261,7 +261,12 @@ stateDiagram-v2
     Escalated --> Assigned: Coordinator assigns
     Assigned --> AwaitingAssignment: Reschedule, technician not free
     Assigned --> EnRoute: Technician
-    EnRoute --> InProgress: Technician arrives and starts
+    EnRoute --> Arrived: Technician
+    Arrived --> InProgress: Technician starts work
+    Assigned --> AwaitingAssignment: Technician cancels or no-show, re-dispatch
+    EnRoute --> AwaitingAssignment: Technician cancels or no-show, re-dispatch
+    Arrived --> AwaitingAssignment: Technician cancels, re-dispatch
+    InProgress --> AwaitingAssignment: Technician abandons job, re-dispatch
     InProgress --> PendingChangeApproval: Technician requests change order
     PendingChangeApproval --> InProgress: Customer approves or rejects
     InProgress --> Completed: Technician uploads proof
@@ -269,8 +274,12 @@ stateDiagram-v2
     Completed --> Disputed: Customer disputes
     Confirmed --> Closed: Coordinator verifies payment. Commission calculated here
     Confirmed --> Disputed: Customer disputes before closing
-    Disputed --> Confirmed: Coordinator resolves
+    Disputed --> Confirmed: Coordinator resolves, work accepted
+    Disputed --> InProgress: Coordinator orders rework
+    Disputed --> Cancelled: Coordinator refunds
     Closed --> Warranty: Valid warranty claim (linked ticket)
+    Warranty --> Closed: Linked ticket closed, or claim rejected with a note
+    Escalated --> Cancelled
     Requested --> Cancelled
     AwaitingAssignment --> Cancelled
     Assigned --> Cancelled
@@ -282,7 +291,9 @@ Lifecycle rules (v1.1):
 
 - Reschedule: the job keeps its technician if that technician is free at the new slot (the job stays Assigned). Otherwise the job returns to Awaiting Assignment and matching runs again. The reason is logged in job_status_history. A reschedule less than 24 hours before the original slot carries the same fee as a cancellation (BR-04).
 - Rejected change order: the job returns to In Progress at the original price.
-- Commission is calculated once, when the job moves to Closed, on the final price including approved change orders (REQ-PAY-02). Before Closed, technician earnings show the amount as Pending. While a job is Disputed it cannot close, so no commission is recorded. A warranty claim after Closed creates a linked ticket at no charge and does not change the original commission.
+- Technician cancels or does not arrive (REQ-BKG-06): from Assigned, En Route, Arrived, or In Progress the job returns to Awaiting Assignment, matching runs again without that technician, and the customer is notified. No cancellation fee is charged to the customer. Every non-terminal status has an exit, so no job can stay stuck (REL-01).
+- Dispute outcomes (REQ-COR-05): the Coordinator accepts the work (Confirmed), orders rework (In Progress, same or another technician, no extra charge), or refunds (Cancelled, no commission).
+- Commission is calculated once, when the job moves to Closed, on the final price including approved change orders (REQ-PAY-02). Before Closed, technician earnings show the amount as Pending. While a job is Disputed it cannot close, so no commission is recorded. A warranty claim after Closed creates a linked ticket at no charge and does not change the original commission. Commission on a cancellation fee is recorded when the fee payment is verified (BR-02).
 - The warranty period starts when the job is Confirmed (REQ-WAR-01).
 - All times are stored in UTC and all business rules (slots, the 24-hour rule, the 48-hour auto-confirm, weeks for BR-06) are applied in Asia/Manila time (BR-09).
 
@@ -309,7 +320,7 @@ Tables and columns added in v1.1:
 | barangay_adjacency (area_id, neighbor_area_id) | Which service areas (barangays) are neighbors. Each pair is stored in both directions. | BR-06 proximity |
 | technicians.home_area_id | The technician's home barangay, used for proximity. Must be one of the technician's service areas. | BR-06 proximity |
 | subscription_invoices | One invoice per subscription billing period, tagged Unpaid, Paid, or Overdue. | REQ-SUB-04 |
-| login_attempts | Failed login attempts per email, for lockout and exponential backoff. Login goes through a server route that checks this table before calling Supabase Auth. | SEC-03 |
+| login_attempts | Failed login attempts per email and IP address, for exponential backoff. Login goes through a server route that checks this table before calling Supabase Auth. The backoff applies to the email and IP pair making the attempts, so another person cannot lock a user out by guessing from a different address. | SEC-03 |
 
 Where settings are stored:
 
@@ -324,7 +335,7 @@ RLS summary: Customers read and write only their own properties, jobs, and payme
 
 - SEC-01: Credentials shall use Supabase Auth (bcrypt). No plaintext passwords.
 - SEC-02: RLS shall be enabled on every table and tested for each role. Backend developers must enable RLS on each new table.
-- SEC-03: Account lockout and exponential backoff on repeated failed logins.
+- SEC-03: Exponential backoff on repeated failed logins, tracked per email and IP address. Attempts from one address shall not lock the account for the user on another address.
 - SEC-04: API endpoints, especially the AI route, shall be rate-limited.
 - SEC-05: All database access shall use parameterized queries via the Supabase client, and all input shall be validated server-side.
 - SEC-06: The Supabase service_role key and the AI provider key shall never be used in frontend code or in NEXT_PUBLIC_ variables. .env.local shall never be committed.
@@ -370,4 +381,4 @@ RLS summary: Customers read and write only their own properties, jobs, and payme
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | December 3, 2026 | Approved baseline. |
-| 1.1 | December 5, 2026 | Section 6: added barangay_adjacency, subscription_invoices, login_attempts, and technicians.home_area_id; table count corrected to 34; settings storage defined. BR-06: inputs, defaults, ties, and worked examples (Section 4.1) defined. BR-02, BR-04, BR-07, new BR-09: commission at Closed, cancellation and reschedule fees, timezone. Section 5: state diagram and lifecycle rules. REQ-PAY-02 and REQ-WAR-01 wording aligned. From v1.1, docs/srs.md is the source of truth; the original .docx in docs/source/ is the v1.0 baseline. |
+| 1.1 | December 5, 2026 | Section 6: added barangay_adjacency, subscription_invoices, login_attempts, and technicians.home_area_id; table count corrected to 34; settings storage defined. Review fixes (PR #88): Arrived status, technician cancel/no-show and dispute transitions, no dead-end states; commission on cancellation fees at fee verification; fee waived before assignment; SEC-03 backoff per email and IP. BR-06: inputs, defaults, ties, and worked examples (Section 4.1) defined. BR-02, BR-04, BR-07, new BR-09: commission at Closed, cancellation and reschedule fees, timezone. Section 5: state diagram and lifecycle rules. REQ-PAY-02 and REQ-WAR-01 wording aligned. From v1.1, docs/srs.md is the source of truth; the original .docx in docs/source/ is the v1.0 baseline. |
