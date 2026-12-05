@@ -4,7 +4,7 @@ Project: FindFIX: Verified On-Demand Home and Tech Repair Concierge
 
 Institution: Pamantasan ng Cabuyao (PnC) - BS Computer Science
 
-Version: 1.0 (Approved, December 3, 2026) | Methodology: Agile (Scrum) | Duration: One semester (18 weeks)
+Version: 1.1 (December 5, 2026; see Section 9) | Methodology: Agile (Scrum) | Duration: One semester (18 weeks)
 
 ## 1. Introduction
 
@@ -164,7 +164,7 @@ Priority: M = Must, S = Should, C = Could.
 ### 3.7 Payments and Commission
 
 - REQ-PAY-01 (M): The system shall support payment methods Cash, GCash, and Bank Transfer, recorded manually (no gateway).
-- REQ-PAY-02 (M): The system shall calculate the commission on each completed job as the price (including approved change orders) multiplied by the applicable rate, and store it in a commission ledger.
+- REQ-PAY-02 (M): The system shall calculate the commission when a job is Closed as the price (including approved change orders) multiplied by the applicable rate, and store it in a commission ledger.
 - REQ-PAY-03 (M): The system shall close a job only after the customer has confirmed completion and the Coordinator has verified payment.
 - REQ-PAY-04 (M): The system shall store the price, rate, and commission as a snapshot on the job so later price changes do not alter past jobs.
 - REQ-PAY-05 (S): The system shall generate a downloadable receipt (PDF or printable page) for each verified payment.
@@ -192,19 +192,46 @@ Priority: M = Must, S = Should, C = Could.
 - REQ-NTF-01 (M): The system shall create in-app notifications for key events (offer received, job assigned, status change, change order, payment verified, claim update).
 - REQ-NTF-02 (S): The system shall send email for booking confirmation, assignment, and completion.
 - REQ-NTF-03 (M): The system shall update job status and notifications in real time (Supabase Realtime or polling fallback).
-- REQ-WAR-01 (M): The system shall attach a warranty period (by service tier) to every completed job and show its expiry.
+- REQ-WAR-01 (M): The system shall attach a warranty period (by service tier) to every job when it is Confirmed and show its expiry.
 - REQ-WAR-02 (M): A valid warranty claim shall create a linked ticket with the same technician or a reassigned one, at no extra charge to the customer.
 
 ## 4. Business Rules
 
 - BR-01 Fixed pricing: The price of a tier is fixed and includes labor and standard trip. Spare parts are excluded unless stated in the tier. Any extra charge must be a change order approved by the customer in the app.
-- BR-02 Commission: Default 15 percent of the final job price, configurable by the Admin per category. Subscriptions use the plan's commission rate.
+- BR-02 Commission: Default 15 percent of the final job price, configurable by the Admin per category. Subscriptions use the plan's commission rate. Commission on a job price is calculated when the job is Closed (Section 5). A cancellation fee is paid to the technician as trip compensation; commission on it is calculated at the category rate when the Coordinator verifies the fee payment.
 - BR-03 Warranty: Default 7 days for Basic, 14 days for Standard, and 30 days for Complex (editable by the Admin).
-- BR-04 Cancellation: Free cancellation at least 24 hours before the slot. Within 24 hours, a configurable cancellation fee applies. A customer no-show incurs the trip fee.
+- BR-04 Cancellation and reschedule: Free cancellation or reschedule at least 24 hours before the slot. Within 24 hours, a configurable cancellation fee applies to both. A customer no-show incurs the trip fee. Fees are recorded as a payment on the job and paid to the assigned technician. If no technician is assigned yet (Requested, Awaiting Assignment, or Escalated), the cancellation fee is waived.
 - BR-05 Technician strikes: Late cancellation or no-show adds one strike. Three strikes within 30 days suspends the technician pending Coordinator review.
-- BR-06 Matching: Hard filters: skill matches the service, the barangay is in the technician's service areas, the slot is free, and the technician is Active. Ranking score = 0.40 proximity (same barangay 1.0, neighboring barangay 0.5) + 0.30 average rating + 0.20 low workload this week + 0.10 acceptance rate. The top three are offered in order.
+- BR-06 Matching: Matching runs in two steps (see the worked examples in Section 4.1).
+  - Hard filters: the skill matches the service, the job's barangay is in the technician's service areas, the slot is free, and the technician is Active. A technician who fails any filter is never offered the job.
+  - Ranking score = 0.40 P + 0.30 R + 0.20 W + 0.10 A, where each input is a number from 0 to 1:
+    - P, proximity: 1.0 if the job's barangay is the technician's home barangay; 0.5 if it is a neighbor of the home barangay (barangay_adjacency); 0 otherwise.
+    - R, rating: (average stars - 1) / 4, so 1 star = 0 and 5 stars = 1. A technician with fewer than 3 ratings gets R = 0.5 (3 stars).
+    - W, workload: 1 - (jobs this week / weekly cap), never below 0. Jobs this week = the technician's jobs in Assigned or a later active status with a slot in the same Monday-to-Sunday week (Asia/Manila) as the requested slot; cancelled jobs do not count. The weekly cap is set in app_settings (default 10).
+    - A, acceptance rate: accepted offers / all offers (accepted, declined, or expired) in the last 30 days. A technician with fewer than 5 offers in that period gets A = 1.0. Reason: newly vetted technicians start with a fair chance at work during the pilot, while rating (R) still favors proven technicians.
+  - Ties (equal score to 4 decimal places): higher R wins, then fewer jobs this week, then the earlier approval date.
+  - The top three are offered in order. The weights are fixed in this SRS; changing them requires an SRS change. No demographic data is used (ETH-04).
 - BR-07 Closing a job: Completed, then customer confirms (auto-confirm after 48 hours), then payment verified, then Closed. A job under dispute cannot be closed.
 - BR-08 AI advisory: AI output never sets the price or blocks a booking.
+- BR-09 Time: All timestamps are stored in UTC. All business rules use Asia/Manila time.
+
+### 4.1 BR-06 Worked Examples
+
+Weekly cap = 10. These rows are the expected results for the matching function's unit tests (FF-36).
+
+| # | Technician | P | R | W | A | Score |
+|---|---|---|---|---|---|---|
+| 1 | Home barangay, 4.5 stars (20 ratings), 2 jobs this week, 90% acceptance | 1.0 | 0.875 | 0.8 | 0.9 | 0.9125 |
+| 2 | Neighboring barangay, 5 stars (15 ratings), 0 jobs, 100% acceptance | 0.5 | 1.0 | 1.0 | 1.0 | 0.8000 |
+| 3 | New: home barangay, no ratings, 0 jobs, no offers | 1.0 | 0.5 | 1.0 | 1.0 | 0.8500 |
+| 4 | Home barangay, 5 stars (30 ratings), 12 jobs (over the cap), 80% acceptance | 1.0 | 1.0 | 0 | 0.8 | 0.7800 |
+| 5 | Home barangay, 4 stars (10 ratings), 5 jobs, 80% acceptance | 1.0 | 0.75 | 0.5 | 0.8 | 0.8050 |
+| 6 | Home barangay, 3 stars (12 ratings), 1 job, 60% acceptance | 1.0 | 0.5 | 0.9 | 0.6 | 0.7900 |
+| 7 | Service area but not home or neighbor, 5 stars (8 ratings), 0 jobs, 100% acceptance | 0 | 1.0 | 1.0 | 1.0 | 0.6000 |
+
+Expected ranking if all seven pass the hard filters: 1, 3, 5, 2, 6, 4, 7. Only 1, 3, and 5 receive offers.
+
+Tie example: technicians X and Y both score 0.8050. X has R = 0.75 and Y has R = 0.6, so X is offered first. If R were also equal, the one with fewer jobs this week goes first, then the earlier approval date.
 
 ## 5. Job Lifecycle
 
@@ -225,23 +252,82 @@ Priority: M = Must, S = Should, C = Could.
 
 Every transition is stored in job_status_history with timestamp and actor.
 
+```mermaid
+stateDiagram-v2
+    [*] --> Requested: Customer books
+    Requested --> AwaitingAssignment: System starts dispatch
+    AwaitingAssignment --> Assigned: Technician accepts
+    AwaitingAssignment --> Escalated: All offers declined or expired
+    Escalated --> Assigned: Coordinator assigns
+    Assigned --> AwaitingAssignment: Reschedule, technician not free
+    Assigned --> EnRoute: Technician
+    EnRoute --> Arrived: Technician
+    Arrived --> InProgress: Technician starts work
+    Assigned --> AwaitingAssignment: Technician cancels or no-show, re-dispatch
+    EnRoute --> AwaitingAssignment: Technician cancels or no-show, re-dispatch
+    Arrived --> AwaitingAssignment: Technician cancels, re-dispatch
+    InProgress --> AwaitingAssignment: Technician abandons job, re-dispatch
+    InProgress --> PendingChangeApproval: Technician requests change order
+    PendingChangeApproval --> InProgress: Customer approves or rejects
+    InProgress --> Completed: Technician uploads proof
+    Completed --> Confirmed: Customer confirms, or auto after 48 hours
+    Completed --> Disputed: Customer disputes
+    Confirmed --> Closed: Coordinator verifies payment. Commission calculated here
+    Confirmed --> Disputed: Customer disputes before closing
+    Disputed --> Confirmed: Coordinator resolves, work accepted
+    Disputed --> InProgress: Coordinator orders rework
+    Disputed --> Cancelled: Coordinator refunds
+    Closed --> Warranty: Valid warranty claim (linked ticket)
+    Warranty --> Closed: Linked ticket closed, or claim rejected with a note
+    Escalated --> Cancelled
+    Requested --> Cancelled
+    AwaitingAssignment --> Cancelled
+    Assigned --> Cancelled
+    Cancelled --> [*]
+    Closed --> [*]
+```
+
+Lifecycle rules (v1.1):
+
+- Reschedule: the job keeps its technician if that technician is free at the new slot (the job stays Assigned). Otherwise the job returns to Awaiting Assignment and matching runs again. The reason is logged in job_status_history. A reschedule less than 24 hours before the original slot carries the same fee as a cancellation (BR-04).
+- Rejected change order: the job returns to In Progress at the original price.
+- Technician cancels or does not arrive (REQ-BKG-06): from Assigned, En Route, Arrived, or In Progress the job returns to Awaiting Assignment, matching runs again without that technician, and the customer is notified. No cancellation fee is charged to the customer. Every non-terminal status has an exit, so no job can stay stuck (REL-01).
+- Dispute outcomes (REQ-COR-05): the Coordinator accepts the work (Confirmed), orders rework (In Progress, same or another technician, no extra charge), or refunds (Cancelled, no commission).
+- Commission is calculated once, when the job moves to Closed, on the final price including approved change orders (REQ-PAY-02). Before Closed, technician earnings show the amount as Pending. While a job is Disputed it cannot close, so no commission is recorded. A warranty claim after Closed creates a linked ticket at no charge and does not change the original commission. Commission on a cancellation fee is recorded when the fee payment is verified (BR-02).
+- The warranty period starts when the job is Confirmed (REQ-WAR-01).
+- All times are stored in UTC and all business rules (slots, the 24-hour rule, the 48-hour auto-confirm, weeks for BR-06) are applied in Asia/Manila time (BR-09).
+
 ## 6. Data Requirements
 
-The database shall be designed in 3NF with approximately 25 to 28 tables.
+The database shall be designed in 3NF with 34 tables, listed below. A new table requires an SRS change, and RLS must be enabled on it before it is merged (SEC-02).
 
 | Group | Main Tables |
 |---|---|
 | Identity | profiles, user_roles, customers, technicians |
 | Technician | technician_skills, technician_service_areas, availability_slots, technician_documents, strikes |
-| Catalog | service_categories, services, service_tiers, service_areas |
+| Catalog | service_categories, services, service_tiers, service_areas, barangay_adjacency |
 | Jobs | properties, jobs, job_status_history, job_photos, change_orders, dispatch_offers |
 | AI | ai_assessments |
 | Money | payments, commission_ledger, settlements |
 | Quality | reviews, warranty_claims |
-| Subscriptions | subscription_plans, subscriptions, subscription_visits |
-| System | notifications, audit_log, app_settings |
+| Subscriptions | subscription_plans, subscriptions, subscription_visits, subscription_invoices |
+| System | notifications, audit_log, app_settings, login_attempts |
 
-RLS summary: Customers read and write only their own properties, jobs, and payments. Technicians see only jobs assigned or offered to them and their own earnings. Coordinators read operational data and update job, payment, and claim status but cannot edit catalog prices. Admins manage catalog, settings, and accounts. The audit log is insert-only by triggers and read-only for Admin. Storage buckets for photos and documents are private, with access policies matching the job.
+Tables and columns added in v1.1:
+
+| Table or column | Purpose | Needed by |
+|---|---|---|
+| barangay_adjacency (area_id, neighbor_area_id) | Which service areas (barangays) are neighbors. Each pair is stored in both directions. | BR-06 proximity |
+| technicians.home_area_id | The technician's home barangay, used for proximity. Must be one of the technician's service areas. | BR-06 proximity |
+| subscription_invoices | One invoice per subscription billing period, tagged Unpaid, Paid, or Overdue. | REQ-SUB-04 |
+| login_attempts | Failed login attempts per email and IP address, for exponential backoff. Login goes through a server route that checks this table before calling Supabase Auth. The backoff applies to the email and IP pair making the attempts, so another person cannot lock a user out by guessing from a different address. | SEC-03 |
+
+Where settings are stored:
+
+- service_categories.commission_rate: the commission rate for the category; empty means the default applies (BR-02).
+- app_settings: default commission rate (15 percent), cancellation fee, trip fee, weekly job cap for BR-06 (10), auto-confirm hours (48), and the AI kill switch (REQ-AI-07).
+
+RLS summary: Customers read and write only their own properties, jobs, and payments. Technicians see only jobs assigned or offered to them and their own earnings. Coordinators read operational data and update job, payment, and claim status but cannot edit catalog prices. Admins manage catalog, settings, and accounts. The audit log is insert-only by triggers and read-only for Admin. login_attempts has RLS enabled with no client policies: only server code can read or write it. barangay_adjacency is readable by all signed-in users and editable only by the Admin. Storage buckets for photos and documents are private, with access policies matching the job.
 
 ## 7. Non-Functional Requirements
 
@@ -249,7 +335,7 @@ RLS summary: Customers read and write only their own properties, jobs, and payme
 
 - SEC-01: Credentials shall use Supabase Auth (bcrypt). No plaintext passwords.
 - SEC-02: RLS shall be enabled on every table and tested for each role. Backend developers must enable RLS on each new table.
-- SEC-03: Account lockout and exponential backoff on repeated failed logins.
+- SEC-03: Exponential backoff on repeated failed logins, tracked per email and IP address. Attempts from one address shall not lock the account for the user on another address.
 - SEC-04: API endpoints, especially the AI route, shall be rate-limited.
 - SEC-05: All database access shall use parameterized queries via the Supabase client, and all input shall be validated server-side.
 - SEC-06: The Supabase service_role key and the AI provider key shall never be used in frontend code or in NEXT_PUBLIC_ variables. .env.local shall never be committed.
@@ -289,3 +375,10 @@ RLS summary: Customers read and write only their own properties, jobs, and payme
 | S6 (13-14) | REQ-CUS-08, 10, REQ-COR-05, REQ-WAR-01, 02, REQ-AI-01 to 07, REQ-TEC-08 |
 | S7 (15-16) | REQ-SUB-01 to 05, REQ-CUS-12, REQ-ADM-04, 06, REQ-COR-06, REQ-NTF-02, REQ-AUTH-04 |
 | S8 (17-18) | User acceptance testing, bug fixes, documentation, final deployment |
+
+## 9. Revision History
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.0 | December 3, 2026 | Approved baseline. |
+| 1.1 | December 5, 2026 | Section 6: added barangay_adjacency, subscription_invoices, login_attempts, and technicians.home_area_id; table count corrected to 34; settings storage defined. Review fixes (PR #88): Arrived status, technician cancel/no-show and dispute transitions, no dead-end states; commission on cancellation fees at fee verification; fee waived before assignment; SEC-03 backoff per email and IP. BR-06: inputs, defaults, ties, and worked examples (Section 4.1) defined. BR-02, BR-04, BR-07, new BR-09: commission at Closed, cancellation and reschedule fees, timezone. Section 5: state diagram and lifecycle rules. REQ-PAY-02 and REQ-WAR-01 wording aligned. From v1.1, docs/srs.md is the source of truth; the original .docx in docs/source/ is the v1.0 baseline. |
