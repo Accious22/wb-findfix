@@ -4,7 +4,7 @@ Project: FindFIX: Verified On-Demand Home and Tech Repair Concierge
 
 Institution: Pamantasan ng Cabuyao (PnC) - BS Computer Science
 
-Version: 1.0 (Approved, December 3, 2026) | Companion document: FindFIX SRS
+Version: 1.1 (December 5, 2026: added 3.3 Definition of Ready) | Companion document: FindFIX SRS v1.1
 
 ## 1. Project Overview
 
@@ -90,7 +90,18 @@ Requirements such as pricing tiers, matching rules, and AI behavior will be refi
 - No secrets are in code; the service_role key and the AI key are never in frontend code.
 - The item is merged to dev, works on the shared environment, and was checked on a mobile layout.
 
-### 3.3 Git and Release Workflow
+### 3.3 Definition of Ready
+
+An issue moves from Backlog to Ready only when:
+
+1. Every SRS requirement it cites is unambiguous: numbers, units, timezone, and defaults are stated.
+2. Every business rule it implements has at least two worked examples with expected results.
+3. Every table it touches is in the ERD.
+4. The owner has read it and has no open questions.
+
+The team checks this at Sprint Planning (about 10 minutes per issue), starting with Sprint 1. An issue that fails a check stays in Backlog, and the gap is raised as an SRS change.
+
+### 3.4 Git and Release Workflow
 
 - No code is written directly on main or dev. Each task uses a branch such as feature/booking-wizard, created from the latest dev.
 - Changes are pushed and merged into dev through a reviewed pull request.
