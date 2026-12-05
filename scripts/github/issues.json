@@ -615,7 +615,8 @@
       "criteria": [
         "Account lockout with exponential backoff after repeated failed logins",
         "Rate limit on API routes through middleware",
-        "Tested with repeated failed attempts"
+        "Tested with repeated failed attempts",
+        "`login_attempts` tracks failed attempts per email and IP address; backoff applies to that pair, so one address cannot lock out a user on another (SRS v1.1 SEC-03)"
       ],
       "week": 6,
       "sprint": 2,
@@ -931,7 +932,8 @@
       "criteria": [
         "Buttons for En Route, Arrived, In Progress, and Completed, with timestamps",
         "Only the next valid status is offered",
-        "The customer address is shown only after the technician accepts"
+        "The customer address is shown only after the technician accepts",
+        "Separate En Route, Arrived, and In Progress steps with timestamps (SRS v1.1 Section 5)"
       ],
       "week": 9,
       "sprint": 4,
@@ -1016,7 +1018,9 @@
         "Free cancellation at least 24 hours before; the fee applies afterwards",
         "A technician cancellation or no-show triggers re-dispatch and notifies the customer",
         "A strike is recorded; three strikes in 30 days flag the technician for review",
-        "Reschedule keeps the technician if free at the new slot, otherwise re-runs matching; within 24 hours charges the cancellation fee"
+        "Reschedule keeps the technician if free at the new slot, otherwise re-runs matching; within 24 hours charges the cancellation fee",
+        "Technician cancel or no-show from Assigned, En Route, Arrived, or In Progress returns the job to Awaiting Assignment, excludes that technician, and notifies the customer; no fee to the customer",
+        "Cancellation within 24 hours before a technician is assigned: fee waived (BR-04)"
       ],
       "week": 10,
       "sprint": 4,
@@ -1205,7 +1209,9 @@
       "criteria": [
         "Commission equals the final price (with approved change orders) times the applicable rate",
         "A job closes only after customer confirmation and verified payment",
-        "Unit tests for rate, rounding, and change-order cases"
+        "Unit tests for rate, rounding, and change-order cases",
+        "Commission on a cancellation fee is recorded when the Coordinator verifies the fee payment (BR-02)",
+        "Refunded disputes (Disputed to Cancelled) record no commission"
       ],
       "week": 12,
       "sprint": 5,
@@ -1345,7 +1351,7 @@
       "goal": "A secure server route returns a structured pre-assessment from photos and text.",
       "references": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06, BR-08",
       "dependsOn": "FF-07",
-      "requirementIds": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06",
+      "requirementIds": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06, BR-08",
       "branch": "feature/server-side-ai-route"
     },
     {
@@ -1683,7 +1689,7 @@
       "goal": "Release R3 is verified and the feature freeze begins.",
       "references": "SEC-01 to 07, ETH-02",
       "dependsOn": "FF-69 to FF-77",
-      "requirementIds": "SEC-01 to 07",
+      "requirementIds": "SEC-01 to 07, ETH-02",
       "branch": "docs/security-checklist-regression-test-and"
     },
     {

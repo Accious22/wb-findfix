@@ -57,7 +57,7 @@ for m in re.finditer(r"^\| S(\d) \([\d-]+\) \| (.+) \|$", trace, re.M):
         srs_sprint.setdefault(rid, int(m[1]))
 
 # ---------------------------------------------------------------- coverage from live issues
-meta = {int(i["key"][3:]): i for i in BACKLOG["issues"]}
+meta = {i["key"]: i for i in BACKLOG["issues"]}  # keyed by FF-XX: GitHub numbers differ after FF-84
 raw = subprocess.run([GH, "issue", "list", "-R", REPO, "--state", "all", "--limit", "500",
                       "--json", "number,title,body,state"], capture_output=True, text=True,
                      encoding="utf-8", check=True).stdout
@@ -70,7 +70,7 @@ for iss in json.loads(raw):
     ids = set()
     for chunk in re.findall(r"(?:REQ-[A-Z]+|SEC|PER|USE|REL|ETH|BR)-\d+(?:(?:, | to )(?:(?:REQ-[A-Z]+|SEC|PER|USE|REL|ETH|BR)-)?\d+)*", refs):
         ids.update(expand(chunk))
-    info = meta.get(iss["number"], {})
+    info = meta.get(km[1], {})
     for rid in ids:
         covered[rid].append((km[1], info.get("sprint"), info.get("priority", "?"), iss["state"]))
 
