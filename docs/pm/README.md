@@ -23,7 +23,7 @@ You own the board, documentation, testing and UAT, PR review coordination, and t
 | Blocked | Issues labeled `blocked` |
 | Sprint Board / By Owner / Roadmap | Team-wide progress |
 
-## Your issues (15)
+## Your issues (16)
 
 | Issue | Week | Sprint | Title | Priority | Est |
 |---|---|---|---|---|---|
@@ -38,6 +38,7 @@ You own the board, documentation, testing and UAT, PR review coordination, and t
 | FF-57 | 12 | 5 | Payment test cases and Sprint 5 report | M | 3 |
 | FF-68 | 14 | 6 | AI evaluation and Pre-Final report | S | 5 |
 | FF-78 | 16 | 7 | Security checklist, regression test, and feature freeze | M | 5 |
+| FF-89 | 16 | 7 | RLS and storage privacy tests | M | 3 |
 | FF-79 | 17 | 8 | UAT execution and bug log | M | 8 |
 | FF-82 | 18 | 8 | User manuals | M | 5 |
 | FF-83 | 18 | 8 | Final report and technical documentation | M | 5 |

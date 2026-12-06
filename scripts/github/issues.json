@@ -254,7 +254,8 @@
       "criteria": [
         "Login and register forms with validation messages",
         "Error states for wrong password and locked account",
-        "Layout matches the wireframe"
+        "Layout matches the wireframe",
+        "Inputs validated on the client and again on the server; invalid input shows a clear message"
       ],
       "week": 3,
       "sprint": 1,
@@ -264,7 +265,7 @@
       "estimate": 3,
       "period": "Prelim",
       "goal": "Users can enter credentials and customers can register.",
-      "references": "REQ-AUTH-01",
+      "references": "REQ-AUTH-01, SEC-05",
       "dependsOn": "FF-05, FF-09",
       "requirementIds": "REQ-AUTH-01",
       "branch": "feature/login-and-register-screens"
@@ -444,7 +445,8 @@
         "Steps: service and tier, address, date and slot, summary and confirm",
         "The summary price equals the tier price and is labeled as fixed",
         "Only slots with an available technician can be selected",
-        "Works on a mobile-width screen"
+        "Works on a mobile-width screen",
+        "The booking flow completes in 5 steps or fewer"
       ],
       "week": 6,
       "sprint": 2,
@@ -454,7 +456,7 @@
       "estimate": 8,
       "period": "Prelim",
       "goal": "A customer chooses a service and tier, enters the address, picks a date and slot, and sees the locked price before confirming.",
-      "references": "REQ-CUS-02, REQ-CUS-03",
+      "references": "REQ-CUS-02, REQ-CUS-03, USE-02",
       "dependsOn": "FF-19, FF-24",
       "requirementIds": "REQ-CUS-02, REQ-CUS-03",
       "branch": "feature/booking-wizard"
@@ -570,7 +572,8 @@
       "criteria": [
         "Availability query returns bookable slots by area and date",
         "Booking validated on the server (service, tier, area, slot)",
-        "A valid booking creates a job with status Requested"
+        "A valid booking creates a job with status Requested",
+        "Times stored in UTC; slots, the 24-hour rule, and weekly limits computed in Asia/Manila"
       ],
       "week": 6,
       "sprint": 2,
@@ -580,7 +583,7 @@
       "estimate": 5,
       "period": "Prelim",
       "goal": "Only valid slots can be booked.",
-      "references": "REQ-BKG-01, REQ-CUS-02, SEC-05",
+      "references": "REQ-BKG-01, REQ-CUS-02, SEC-05, BR-09",
       "dependsOn": "FF-24, FF-25",
       "requirementIds": "REQ-BKG-01, REQ-CUS-02, SEC-05",
       "branch": "feature/booking-logic-and-slot-availability"
@@ -612,7 +615,8 @@
       "criteria": [
         "Account lockout with exponential backoff after repeated failed logins",
         "Rate limit on API routes through middleware",
-        "Tested with repeated failed attempts"
+        "Tested with repeated failed attempts",
+        "`login_attempts` tracks failed attempts per email and IP address; backoff applies to that pair, so one address cannot lock out a user on another (SRS v1.1 SEC-03)"
       ],
       "week": 6,
       "sprint": 2,
@@ -864,7 +868,8 @@
       "criteria": [
         "Timeline shows status, time, and actor, plus the technician name and schedule",
         "Updates appear without a manual page refresh",
-        "A customer sees only their own jobs"
+        "A customer sees only their own jobs",
+        "Shows the technician's estimated arrival window from the booked slot"
       ],
       "week": 9,
       "sprint": 4,
@@ -874,7 +879,7 @@
       "estimate": 5,
       "period": "Midterm",
       "goal": "Customers follow their job from request to completion in real time.",
-      "references": "REQ-CUS-05, REQ-NTF-03",
+      "references": "REQ-CUS-05, REQ-NTF-03, REQ-BKG-07",
       "dependsOn": "FF-45, FF-46",
       "requirementIds": "REQ-CUS-05, REQ-NTF-03",
       "branch": "feature/customer-job-tracker-with-status"
@@ -927,7 +932,8 @@
       "criteria": [
         "Buttons for En Route, Arrived, In Progress, and Completed, with timestamps",
         "Only the next valid status is offered",
-        "The customer address is shown only after the technician accepts"
+        "The customer address is shown only after the technician accepts",
+        "Separate En Route, Arrived, and In Progress steps with timestamps (SRS v1.1 Section 5)"
       ],
       "week": 9,
       "sprint": 4,
@@ -1011,7 +1017,10 @@
       "criteria": [
         "Free cancellation at least 24 hours before; the fee applies afterwards",
         "A technician cancellation or no-show triggers re-dispatch and notifies the customer",
-        "A strike is recorded; three strikes in 30 days flag the technician for review"
+        "A strike is recorded; three strikes in 30 days flag the technician for review",
+        "Reschedule keeps the technician if free at the new slot, otherwise re-runs matching; within 24 hours charges the cancellation fee",
+        "Technician cancel or no-show from Assigned, En Route, Arrived, or In Progress returns the job to Awaiting Assignment, excludes that technician, and notifies the customer; no fee to the customer",
+        "Cancellation within 24 hours before a technician is assigned: fee waived (BR-04)"
       ],
       "week": 10,
       "sprint": 4,
@@ -1021,7 +1030,7 @@
       "estimate": 8,
       "period": "Midterm",
       "goal": "Cancellations and no-shows follow the business rules without leaving jobs stuck.",
-      "references": "REQ-BKG-06, BR-04, BR-05, REL-01",
+      "references": "REQ-BKG-06, BR-04, BR-05, REL-01, REQ-CUS-07",
       "dependsOn": "FF-37, FF-45",
       "requirementIds": "REQ-BKG-06, BR-04, BR-05, REL-01",
       "branch": "feature/cancellation-fees-no-show-re"
@@ -1200,7 +1209,9 @@
       "criteria": [
         "Commission equals the final price (with approved change orders) times the applicable rate",
         "A job closes only after customer confirmation and verified payment",
-        "Unit tests for rate, rounding, and change-order cases"
+        "Unit tests for rate, rounding, and change-order cases",
+        "Commission on a cancellation fee is recorded when the Coordinator verifies the fee payment (BR-02)",
+        "Refunded disputes (Disputed to Cancelled) record no commission"
       ],
       "week": 12,
       "sprint": 5,
@@ -1326,7 +1337,9 @@
       "criteria": [
         "Input validated; result contains category, likely issue, suggested tier, confidence, safety flag, and follow-up questions",
         "20-second timeout with fallback to manual tier selection",
-        "The key stays on the server; no personal identifiers in the prompt"
+        "The key stays on the server; no personal identifiers in the prompt",
+        "The AI result is advisory: it never sets the final price or assigns a technician",
+        "Low confidence, failure, or timeout flags the job for Coordinator review"
       ],
       "week": 13,
       "sprint": 6,
@@ -1336,9 +1349,9 @@
       "estimate": 8,
       "period": "Pre-Final",
       "goal": "A secure server route returns a structured pre-assessment from photos and text.",
-      "references": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06",
+      "references": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06, BR-08",
       "dependsOn": "FF-07",
-      "requirementIds": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06",
+      "requirementIds": "REQ-AI-02, REQ-AI-04, PER-03, SEC-06, BR-08",
       "branch": "feature/server-side-ai-route"
     },
     {
@@ -1662,7 +1675,9 @@
       "criteria": [
         "RLS tested for every table and role; no secrets in the repository",
         "Regression test across all four roles",
-        "Release R3 merged into main and the feature freeze announced"
+        "Release R3 merged into main and the feature freeze announced",
+        "Data minimization check: every collected field is needed for booking, dispatch, payment, or warranty",
+        "RLS and privacy test results (FF-89) reviewed"
       ],
       "week": 16,
       "sprint": 7,
@@ -1672,9 +1687,9 @@
       "estimate": 5,
       "period": "Final",
       "goal": "Release R3 is verified and the feature freeze begins.",
-      "references": "SEC-01 to 07",
+      "references": "SEC-01 to 07, ETH-02",
       "dependsOn": "FF-69 to FF-77",
-      "requirementIds": "SEC-01 to 07",
+      "requirementIds": "SEC-01 to 07, ETH-02",
       "branch": "docs/security-checklist-regression-test-and"
     },
     {
@@ -1802,6 +1817,112 @@
       "dependsOn": "FF-82, FF-83",
       "requirementIds": "",
       "branch": "docs/demo-video-and-defense"
+    },
+    {
+      "key": "FF-85",
+      "title": "Admin user management",
+      "criteria": [
+        "Admin lists users with role and status, and searches by name or email",
+        "Admin creates a Coordinator or Admin account and changes a user's role",
+        "Admin deactivates and reactivates an account; a deactivated user cannot log in",
+        "Role changes and deactivations are audit-logged"
+      ],
+      "week": 6,
+      "sprint": 2,
+      "owner": "Support Dev",
+      "track": "UI and Backend",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Prelim",
+      "goal": "The Admin can manage every account without touching the database.",
+      "references": "REQ-ADM-01, REQ-ADM-05",
+      "dependsOn": "FF-17, FF-22",
+      "requirementIds": "REQ-ADM-01",
+      "branch": "feature/admin-user-management"
+    },
+    {
+      "key": "FF-86",
+      "title": "Password reset by email",
+      "criteria": [
+        "\"Forgot password\" link on the login screen sends a reset email through Supabase Auth",
+        "Reset page sets a new password with the same rules as registration",
+        "The response does not reveal whether an email is registered"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "UI and Backend",
+      "priority": "S",
+      "estimate": 2,
+      "period": "Final",
+      "goal": "Users who forget their password can reset it themselves.",
+      "references": "REQ-AUTH-04, SEC-01",
+      "dependsOn": "FF-13",
+      "requirementIds": "REQ-AUTH-04",
+      "branch": "feature/password-reset"
+    },
+    {
+      "key": "FF-87",
+      "title": "Admin subscription plan editor",
+      "criteria": [
+        "Admin creates and edits plans: name, price, visit interval, included services, commission rate",
+        "Admin deactivates a plan; existing subscriptions keep it",
+        "Price changes are audit-logged"
+      ],
+      "week": 15,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "The Admin defines the subscription plans customers can buy.",
+      "references": "REQ-SUB-01, BR-02",
+      "dependsOn": "FF-75",
+      "requirementIds": "REQ-SUB-01",
+      "branch": "feature/admin-plan-editor"
+    },
+    {
+      "key": "FF-88",
+      "title": "Coordinator invoice tagging screen",
+      "criteria": [
+        "Invoice list filtered by status and due date",
+        "Coordinator tags an invoice Paid or Overdue; Overdue pauses new visits (FF-76)",
+        "Tagging is audit-logged"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "Support Dev",
+      "track": "UI",
+      "priority": "S",
+      "estimate": 2,
+      "period": "Final",
+      "goal": "Coordinators see subscription invoices and tag them Paid or Overdue.",
+      "references": "REQ-SUB-04",
+      "dependsOn": "FF-76",
+      "requirementIds": "REQ-SUB-04",
+      "branch": "feature/coordinator-invoice-tagging"
+    },
+    {
+      "key": "FF-89",
+      "title": "RLS and storage privacy tests",
+      "criteria": [
+        "For every table and storage bucket: one allowed and one forbidden query per role, with results",
+        "A customer cannot read another customer's jobs, photos, or payments; a technician sees only offered or assigned jobs",
+        "Results saved in docs/testing/security-rls.md and linked from the FF-78 checklist"
+      ],
+      "week": 16,
+      "sprint": 7,
+      "owner": "PM",
+      "track": "Docs and Testing",
+      "priority": "M",
+      "estimate": 3,
+      "period": "Final",
+      "goal": "Proof that each role sees only the data it should.",
+      "references": "ETH-01, SEC-02, SEC-07",
+      "dependsOn": "FF-16, FF-35",
+      "requirementIds": "ETH-01",
+      "branch": "test/rls-privacy"
     }
   ]
 }
