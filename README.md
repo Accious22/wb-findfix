@@ -79,6 +79,7 @@ Board columns: Backlog → Ready → In Progress → In Review → Testing → D
 | Sprint Backlog (FF-01 to FF-84) | [docs/sprint-backlog.md](docs/sprint-backlog.md) | [.docx](docs/source/FindFIX%20Sprint%20Backlog.docx) |
 | Project Manager guide and templates | [docs/pm/README.md](docs/pm/README.md) | - |
 | Testing plan and templates | [docs/testing/test-plan.md](docs/testing/test-plan.md) | - |
+| Use case diagram and DFD (FF-04) | [docs/diagrams/use-case-diagram.md](docs/diagrams/use-case-diagram.md), [docs/diagrams/dfd.md](docs/diagrams/dfd.md) | - |
 
 ## Project board setup (Project Manager, once)
 
