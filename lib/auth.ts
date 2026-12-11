@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { createClient } from "@/lib/supabase-server";
 import type { Role, UserWithRole } from "@/types";
 
@@ -11,6 +12,8 @@ import type { Role, UserWithRole } from "@/types";
  * Authorization still happens in the database (RLS); this is for routing and display.
  */
 export const getCurrentUser = cache(async (): Promise<UserWithRole | null> => {
+  // The Supabase client reads the clock (token expiry). io() keeps that out of the static shell.
+  await io();
   const supabase = await createClient();
 
   // getUser() checks the session with Supabase Auth instead of trusting the cookie alone.
@@ -32,10 +35,4 @@ export const getCurrentUser = cache(async (): Promise<UserWithRole | null> => {
   return { ...profile, role: roleRow.role as Role };
 });
 
-/** The dashboard path for each role (REQ-AUTH-02). */
-export const DASHBOARD_BY_ROLE: Record<Role, string> = {
-  customer: "/customer",
-  technician: "/technician",
-  coordinator: "/coordinator",
-  admin: "/admin",
-};
+export { DASHBOARD_BY_ROLE } from "@/lib/roles";
