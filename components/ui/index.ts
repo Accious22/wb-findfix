@@ -1,3 +1,4 @@
+export { AppShell, type AppShellProps } from "./app-shell";
 export { Button, buttonClasses, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 export { Card, type CardProps } from "./card";
 export { cn } from "./cn";
@@ -13,5 +14,6 @@ export {
   type BadgeTone,
   type StatusBadgeProps,
 } from "./status-badge";
+export { StatCard } from "./stat-card";
 export { Table, type TableColumn, type TableProps } from "./table";
 export { ToastProvider, useToast, type ToastOptions, type ToastTone } from "./toast";
