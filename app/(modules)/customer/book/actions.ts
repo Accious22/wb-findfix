@@ -1,0 +1,31 @@
+"use server";
+
+import { checkBooking, type BookingField, type BookingRequest } from "@/lib/booking";
+import { mockUserByRole } from "@/lib/mock-data";
+
+export type ConfirmResult =
+  | { status: "invalid"; errors: Partial<Record<BookingField, string>> }
+  | { status: "confirmed"; price: number };
+
+/**
+ * Checks the booking again on the server (SEC-05) and confirms the locked price (REQ-CUS-03).
+ * Saving the job and creating its ticket (REQ-CUS-04) needs the jobs table from FF-24; until
+ * then this confirms against sample data and saves nothing.
+ */
+export async function confirmBooking(request: BookingRequest): Promise<ConfirmResult> {
+  // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
+  const customer = mockUserByRole.customer;
+  const result = checkBooking(customer.id, {
+    serviceId: String(request.serviceId ?? ""),
+    tierId: String(request.tierId ?? ""),
+    propertyId: String(request.propertyId ?? ""),
+    addressLine: String(request.addressLine ?? ""),
+    areaId: String(request.areaId ?? ""),
+    date: String(request.date ?? ""),
+    slotStart: String(request.slotStart ?? ""),
+    notes: String(request.notes ?? ""),
+  });
+  if (!result.ok) return { status: "invalid", errors: result.errors };
+  // The price comes from the tier on the server, never from the browser.
+  return { status: "confirmed", price: result.tier.price };
+}

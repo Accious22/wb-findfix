@@ -11,6 +11,7 @@
 import type {
   Customer,
   Job,
+  JobStatusHistory,
   Property,
   Role,
   Service,
@@ -191,3 +192,32 @@ export const mockJobs = [
   { id: "job-5", ticket: "FIX-2026-000005", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-aircon-basic", technician_id: null, status: "requested", scheduled_date: "2026-12-12", slot_start: "08:00", slot_end: "10:00", price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: null, created_at: "2026-12-07T00:30:00Z" },
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
 ] satisfies Job[];
+
+/** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
+export const mockJobStatusHistory = [
+  { job_id: "job-1", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-11-18T03:10:00Z" },
+  { job_id: "job-1", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-11-18T03:10:05Z" },
+  { job_id: "job-1", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-18T04:02:00Z" },
+  { job_id: "job-1", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-20T00:40:00Z" },
+  { job_id: "job-1", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-20T01:05:00Z" },
+  { job_id: "job-1", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-20T01:10:00Z" },
+  { job_id: "job-1", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-ramon", note: "Before and after photos uploaded.", created_at: "2026-11-20T02:45:00Z" },
+  { job_id: "job-1", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-11-20T05:00:00Z" },
+  { job_id: "job-1", from_status: "confirmed", to_status: "closed", actor_id: "user-coordinator-mia", note: "Payment verified.", created_at: "2026-11-21T02:00:00Z" },
+  { job_id: "job-2", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-12-05T07:45:00Z" },
+  { job_id: "job-2", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-05T07:45:05Z" },
+  { job_id: "job-2", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T08:30:00Z" },
+  { job_id: "job-2", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-07T05:15:00Z" },
+  { job_id: "job-3", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-06T01:20:00Z" },
+  { job_id: "job-3", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-06T01:20:05Z" },
+  { job_id: "job-3", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-06T02:10:00Z" },
+  { job_id: "job-4", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-12-06T09:00:00Z" },
+  { job_id: "job-4", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-06T09:00:05Z" },
+  { job_id: "job-4", from_status: "awaiting_assignment", to_status: "escalated", actor_id: null, note: "All offers expired.", created_at: "2026-12-06T13:00:00Z" },
+  { job_id: "job-5", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-12-07T00:30:00Z" },
+  { job_id: "job-6", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-04T11:05:00Z" },
+  { job_id: "job-6", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-04T11:05:05Z" },
+  { job_id: "job-6", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-04T11:40:00Z" },
+  { job_id: "job-6", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T07:20:00Z" },
+  { job_id: "job-6", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-05T08:30:00Z" },
+] satisfies JobStatusHistory[];
