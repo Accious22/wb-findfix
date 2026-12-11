@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Button, Card, Input, JOB_STATUSES, Select, StatusBadge, Table, type TableColumn } from "@/components/ui";
-import { formatCurrency } from "@/lib/utils";
+import {
+  Button,
+  Card,
+  Input,
+  JOB_STATUSES,
+  SampleDataNotice,
+  Select,
+  StatusBadge,
+  Table,
+  type TableColumn,
+} from "@/components/ui";
+import { mockJobs } from "@/lib/mock-data";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import type { Job } from "@/types";
 import { InteractiveDemo } from "./interactive-demo";
 
 export const metadata: Metadata = { title: "UI components" };
 
-type SampleJob = { id: string; service: string; customer: string; price: number; status: (typeof JOB_STATUSES)[number] };
-
-// Sample data for the demo only.
-const sampleJobs: SampleJob[] = [
-  { id: "JOB-1001", service: "Aircon cleaning", customer: "Maria Santos", price: 1200, status: "Assigned" },
-  { id: "JOB-1002", service: "Laptop screen repair", customer: "Jose Reyes", price: 3500, status: "In Progress" },
-  { id: "JOB-1003", service: "Plumbing leak fix", customer: "Ana Cruz", price: 900, status: "Escalated" },
-  { id: "JOB-1004", service: "Washing machine repair", customer: "Mark Dela Cruz", price: 1800, status: "Closed" },
-];
-
-const jobColumns: TableColumn<SampleJob>[] = [
-  { key: "id", header: "Job" },
-  { key: "service", header: "Service" },
-  { key: "customer", header: "Customer" },
-  { key: "price", header: "Price", align: "right", render: (job) => formatCurrency(job.price) },
+const jobColumns: TableColumn<Job>[] = [
+  { key: "ticket", header: "Ticket" },
+  { key: "description", header: "Problem", render: (job) => job.description ?? "-" },
+  { key: "scheduled_date", header: "Date", render: (job) => formatDate(job.scheduled_date) },
+  { key: "price_snapshot", header: "Price", align: "right", render: (job) => formatCurrency(job.price_snapshot) },
   { key: "status", header: "Status", render: (job) => <StatusBadge status={job.status} /> },
 ];
 
@@ -97,7 +99,8 @@ export default function UiDemoPage() {
       </Section>
 
       <Section title="Table">
-        <Table caption="Sample jobs" columns={jobColumns} rows={sampleJobs} rowKey={(job) => job.id} />
+        <SampleDataNotice className="self-start" />
+        <Table caption="Sample jobs" columns={jobColumns} rows={mockJobs} rowKey={(job) => job.id} />
         <Table caption="Empty table" columns={jobColumns} rows={[]} rowKey={(job) => job.id} emptyMessage="No jobs yet." />
       </Section>
 
@@ -106,7 +109,7 @@ export default function UiDemoPage() {
           <Card
             title="Aircon cleaning"
             description="Split type, 1.5 HP"
-            action={<StatusBadge status="Assigned" />}
+            action={<StatusBadge status="assigned" />}
             footer={
               <>
                 <Button variant="secondary" size="sm">

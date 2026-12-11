@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { JobStatus } from "@/types";
 import { cn } from "./cn";
 
 export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -11,48 +12,52 @@ const tones: Record<BadgeTone, string> = {
   danger: "bg-red-50 text-red-700 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-900",
 };
 
-/** Job statuses from the SRS, Section 5 (Job Lifecycle). */
-export const JOB_STATUSES = [
-  "Requested",
-  "Awaiting Assignment",
-  "Escalated",
-  "Assigned",
-  "En Route",
-  "Arrived",
-  "In Progress",
-  "Pending Change Approval",
-  "Completed",
-  "Confirmed",
-  "Closed",
-  "Cancelled",
-  "Disputed",
-  "Warranty",
-] as const;
-
-export type JobStatus = (typeof JOB_STATUSES)[number];
+/** Display label for each job status the database returns (SRS Section 5). */
+export const jobStatusLabel: Record<JobStatus, string> = {
+  requested: "Requested",
+  awaiting_assignment: "Awaiting Assignment",
+  escalated: "Escalated",
+  assigned: "Assigned",
+  en_route: "En Route",
+  arrived: "Arrived",
+  in_progress: "In Progress",
+  pending_change_approval: "Pending Change Approval",
+  completed: "Completed",
+  confirmed: "Confirmed",
+  closed: "Closed",
+  cancelled: "Cancelled",
+  disputed: "Disputed",
+  warranty: "Warranty",
+};
 
 export const jobStatusTone: Record<JobStatus, BadgeTone> = {
-  Requested: "neutral",
-  "Awaiting Assignment": "neutral",
-  Escalated: "danger",
-  Assigned: "info",
-  "En Route": "info",
-  Arrived: "info",
-  "In Progress": "info",
-  "Pending Change Approval": "warning",
-  Completed: "success",
-  Confirmed: "success",
-  Closed: "success",
-  Cancelled: "neutral",
-  Disputed: "danger",
-  Warranty: "warning",
+  requested: "neutral",
+  awaiting_assignment: "neutral",
+  escalated: "danger",
+  assigned: "info",
+  en_route: "info",
+  arrived: "info",
+  in_progress: "info",
+  pending_change_approval: "warning",
+  completed: "success",
+  confirmed: "success",
+  closed: "success",
+  cancelled: "neutral",
+  disputed: "danger",
+  warranty: "warning",
 };
+
+/** Every job status, in lifecycle order. */
+export const JOB_STATUSES = Object.keys(jobStatusLabel) as JobStatus[];
 
 export type StatusBadgeProps =
   | { status: JobStatus; tone?: never; children?: never; className?: string }
   | { status?: never; tone?: BadgeTone; children: ReactNode; className?: string };
 
-/** Pill label. Pass a job status to get its standard color, or set tone and children for anything else. */
+/**
+ * Pill label. Pass a job status straight from the database (`<StatusBadge status={job.status} />`)
+ * to get its standard label and color, or set tone and children for anything else.
+ */
 export function StatusBadge({ status, tone, children, className }: StatusBadgeProps) {
   const resolvedTone = status ? jobStatusTone[status] : (tone ?? "neutral");
   return (
@@ -64,7 +69,7 @@ export function StatusBadge({ status, tone, children, className }: StatusBadgePr
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {status ?? children}
+      {status ? jobStatusLabel[status] : children}
     </span>
   );
 }
