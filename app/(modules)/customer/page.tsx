@@ -38,7 +38,14 @@ export default function CustomerHome() {
                 key={job.id}
                 title={job.serviceName}
                 description={`${formatDate(job.scheduled_date)}, ${job.slot_start} · Technician: ${job.technicianName ?? "finding one"}`}
-                action={<StatusBadge status={job.status} />}
+                action={
+                  // A completed job waits for the customer to confirm the work, so say that instead of "Completed".
+                  job.status === "completed" ? (
+                    <StatusBadge tone="warning">Awaiting your confirmation</StatusBadge>
+                  ) : (
+                    <StatusBadge status={job.status} />
+                  )
+                }
               >
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   {job.ticket} · {formatCurrency(job.price_snapshot)}

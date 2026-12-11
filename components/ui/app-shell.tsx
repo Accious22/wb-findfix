@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { signOut } from "@/lib/auth-actions";
 import type { NavItem } from "@/lib/navigation";
 import { cn } from "./cn";
 
@@ -10,8 +11,8 @@ export type AppShellProps = {
   /** Shown next to the logo, for example "Customer". */
   title: string;
   nav: NavItem[];
-  /** Signed-in user's name, shown at the top right. */
-  userName: string;
+  /** The signed-in user, shown at the top right (for example a <UserBadge> inside <Suspense>). */
+  user: ReactNode;
   /** Optional action at the top right, for example a "New booking" button. */
   action?: ReactNode;
   children: ReactNode;
@@ -21,9 +22,11 @@ export type AppShellProps = {
  * Page frame for every role module (FF-10, FF-05 wireframes): a top bar with the logo and title,
  * navigation in the top bar on desktop and as a bottom bar on phones.
  */
-export function AppShell({ title, nav, userName, action, children }: AppShellProps) {
+export function AppShell({ title, nav, user, action, children }: AppShellProps) {
   const pathname = usePathname();
-  const isCurrent = (href: string) => pathname === href;
+  // The first item is the module home, so it matches only exactly; others also match their subpages.
+  const homeHref = nav[0]?.href;
+  const isCurrent = (href: string) => pathname === href || (href !== homeHref && pathname.startsWith(`${href}/`));
 
   return (
     <div className="flex min-h-full flex-1 flex-col gap-2.5 bg-slate-200 p-2.5 pb-24 sm:gap-3 sm:p-3 md:pb-3 dark:bg-gray-900">
@@ -45,13 +48,15 @@ export function AppShell({ title, nav, userName, action, children }: AppShellPro
 
         <div className="ml-auto flex items-center gap-3">
           {action}
-          <span className="hidden text-sm text-gray-500 sm:inline dark:text-gray-400">{userName}</span>
-          <span
-            aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-200"
-          >
-            {initials(userName)}
-          </span>
+          {user}
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="h-9 rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900"
+            >
+              Sign out
+            </button>
+          </form>
         </div>
       </header>
 
@@ -79,7 +84,7 @@ function NavLink({ item, current, compact = false }: { item: NavItem; current: b
 
   if (!item.available) {
     return (
-      <span aria-disabled="true" title="Coming soon" className={cn(base, "cursor-not-allowed text-gray-400 dark:text-gray-600")}>
+      <span aria-disabled="true" title="Coming soon" className={cn(base, "cursor-not-allowed text-gray-400 dark:text-gray-500")}>
         {item.label}
         <span className={cn("text-[10px] font-normal", compact ? "leading-none" : "ml-1")}>Soon</span>
       </span>
@@ -100,13 +105,4 @@ function NavLink({ item, current, compact = false }: { item: NavItem; current: b
       {item.label}
     </Link>
   );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 }
