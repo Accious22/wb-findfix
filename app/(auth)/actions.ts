@@ -14,7 +14,7 @@ import {
 } from "@/lib/auth-validation";
 import { createClient } from "@/lib/supabase-server";
 
-export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unavailable" | "registered";
+export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered";
 
 export type LoginState = {
   status: FormStatus;
@@ -54,6 +54,8 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   if (error) {
     // Too many attempts. Per-email-and-IP backoff (SEC-03, login_attempts) is added in Sprint 2.
     if (isRateLimited(error)) return { status: "locked", errors: {}, values };
+    // Checked before the generic 400, which Supabase also uses for an unconfirmed email.
+    if (error.code === "email_not_confirmed") return { status: "unconfirmed", errors: {}, values };
     if (error.code === "invalid_credentials" || error.status === 400) {
       return { status: "wrong-credentials", errors: {}, values };
     }

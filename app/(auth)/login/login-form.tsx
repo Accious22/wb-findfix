@@ -11,6 +11,7 @@ const initialState: LoginState = { status: "idle", errors: {}, values: { email: 
 
 const messages: Partial<Record<LoginState["status"], string>> = {
   "wrong-credentials": "That email and password don't match. Check them and try again.",
+  unconfirmed: "Check your email to confirm your account.",
   locked: "Too many sign-in attempts. Your account is locked for a few minutes; try again later.",
   unavailable: "We couldn't sign you in right now. Please try again in a moment.",
 };
