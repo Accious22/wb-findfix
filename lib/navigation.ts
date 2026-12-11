@@ -31,7 +31,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ],
   coordinator: [
     { label: "Home", href: "/coordinator", available: true },
-    { label: "Dispatch", href: "/coordinator/dispatch", available: false }, // FF-34
+    { label: "Dispatch", href: "/coordinator/dispatch", available: true }, // FF-34
     { label: "Payments", href: "/coordinator/payments", available: false },
     { label: "Profile", href: "/profile", available: false }, // FF-13
   ],

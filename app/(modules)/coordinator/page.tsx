@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Card, StatCard, StatusBadge, Table, type TableColumn } from "@/components/ui";
+import Link from "next/link";
+import { buttonClasses, Card, StatCard, StatusBadge, Table, type TableColumn } from "@/components/ui";
 import { getCoordinatorDashboard, type JobSummary } from "@/lib/dashboard-data";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
@@ -31,7 +32,12 @@ export default function CoordinatorHome() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Jobs that need a technician</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Jobs that need a technician</h2>
+          <Link href="/coordinator/dispatch" className={buttonClasses({ size: "sm", variant: "secondary" })}>
+            Open dispatch
+          </Link>
+        </div>
         {/* Cards on phones, where a five-column table would scroll sideways; the table from md up. */}
         <ul className="flex flex-col gap-3 md:hidden">
           {needsAttention.length === 0 ? (

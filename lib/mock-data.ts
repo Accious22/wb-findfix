@@ -191,6 +191,7 @@ export const mockJobs = [
   { id: "job-4", ticket: "FIX-2026-000004", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-computer-standard", technician_id: null, status: "escalated", scheduled_date: "2026-12-10", slot_start: "14:00", slot_end: "16:00", price_snapshot: 900, commission_rate_snapshot: 0.15, is_urgent: false, description: "Office laptop will not boot.", created_at: "2026-12-06T09:00:00Z" },
   { id: "job-5", ticket: "FIX-2026-000005", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-aircon-basic", technician_id: null, status: "requested", scheduled_date: "2026-12-12", slot_start: "08:00", slot_end: "10:00", price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: null, created_at: "2026-12-07T00:30:00Z" },
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
+  { id: "job-7", ticket: "FIX-2026-000007", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-electrical-basic", technician_id: null, status: "awaiting_assignment", scheduled_date: "2026-12-15", slot_start: "10:00", slot_end: "12:00", price_snapshot: 500, commission_rate_snapshot: 0.18, is_urgent: false, description: "Ceiling light switch stopped working.", created_at: "2026-12-10T06:15:00Z" },
 ] satisfies Job[];
 
 /** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
@@ -220,4 +221,6 @@ export const mockJobStatusHistory = [
   { job_id: "job-6", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-04T11:40:00Z" },
   { job_id: "job-6", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T07:20:00Z" },
   { job_id: "job-6", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-05T08:30:00Z" },
+  { job_id: "job-7", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-12-10T06:15:00Z" },
+  { job_id: "job-7", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-10T06:15:05Z" },
 ] satisfies JobStatusHistory[];
