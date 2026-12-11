@@ -48,6 +48,10 @@ export default function Home() {
           ))}
         </ul>
       </nav>
+
+      <Link href="/ui-demo" className="text-sm text-gray-500 underline-offset-4 hover:underline dark:text-gray-400">
+        UI components demo
+      </Link>
     </main>
   );
 }
