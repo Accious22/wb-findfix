@@ -20,7 +20,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   customer: [
     { label: "Home", href: "/customer", available: true },
     { label: "Services", href: "/customer/services", available: true },
-    { label: "My jobs", href: "/customer/jobs", available: false }, // FF-21
+    { label: "My jobs", href: "/customer/jobs", available: true },
     { label: "Profile", href: "/profile", available: false }, // FF-13
   ],
   technician: [

@@ -125,8 +125,8 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
         <p className="text-sm text-amber-700 dark:text-amber-400">
           Sample booking: it isn&apos;t saved yet. Saving bookings and tickets comes with the jobs tables (FF-24).
         </p>
-        <Link href="/customer" className={buttonClasses()}>
-          Back to home
+        <Link href="/customer/jobs" className={buttonClasses()}>
+          Go to My jobs
         </Link>
       </section>
     );
