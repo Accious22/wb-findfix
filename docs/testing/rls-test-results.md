@@ -17,8 +17,8 @@ Both scripts create temporary users and rows, sign in as each role with the publ
 
 | TC ID | Check | Expected | Actual | Status |
 |---|---|---|---|---|
-| TC-RLS-01 | `rls-enabled.sql` query 2 | No rows | | |
-| TC-RLS-02 | `rls-enabled.sql` query 1: profiles, user_roles, service_areas, barangay_adjacency, service_categories, services, service_tiers | `rls_enabled = true`, policies ≥ 1 | | |
+| TC-RLS-01 | `rls-enabled.sql` query 2 | No rows | As expected | Pass |
+| TC-RLS-02 | `rls-enabled.sql` query 1: profiles, user_roles, service_areas, barangay_adjacency, service_categories, services, service_tiers | `rls_enabled = true`, policies ≥ 1 | As expected | Pass |
 
 ## 2. Results per role
 
@@ -56,7 +56,7 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 
 | Date | Script | Result | Tester | Notes |
 |---|---|---|---|---|
-| | rls-enabled.sql | | | |
+| 2026-12-13 | rls-enabled.sql | Every table has RLS enabled; no table without RLS | Accious22 (PM) | Run in the Supabase SQL Editor after applying 0002 |
 | | test-auth-roles.mjs | | | |
 | 2026-12-13 | test-rls.mjs | 78 passed, 0 failed | Accious22 (PM) | Live Supabase after applying 0002; all temporary rows and users cleaned up |
 
