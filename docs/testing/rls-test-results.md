@@ -29,27 +29,27 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 | TC-RLS-03 | profiles | Read another customer's profile | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls (C, T), test-auth-roles (A, Anon) | |
 | TC-RLS-04 | profiles | Read or edit own profile (not `is_active`) | ✅ | ✅ | ✅ | ✅ | n/a | test-auth-roles | |
 | TC-RLS-05 | user_roles | Change own role, insert a role, call `assign_role()` | ⛔ | ⛔ | ⛔ | ✅ (not own role) | ⛔ | test-auth-roles | |
-| TC-RLS-06 | service_areas, service_categories, services | Read active rows | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | |
-| TC-RLS-07 | service_areas, service_categories, services | Read inactive rows | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls | |
-| TC-RLS-08 | service_tiers | Read tiers and prices | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | |
-| TC-RLS-09 | all catalog tables | Add a row | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | |
-| TC-RLS-10 | service_tiers | Change a price | ⛔ | ⛔ | ⛔ (SRS 6) | ✅ | ⛔ | test-rls | |
-| TC-RLS-11 | service_categories | Change a commission rate | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | |
-| TC-RLS-12 | service_areas / services | Deactivate or delete | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | |
-| TC-RLS-13 | barangay_adjacency | Read pairs | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | |
-| TC-RLS-14 | barangay_adjacency | Add or delete a pair | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | |
+| TC-RLS-06 | service_areas, service_categories, services | Read active rows | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-07 | service_areas, service_categories, services | Read inactive rows | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-08 | service_tiers | Read tiers and prices | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-09 | all catalog tables | Add a row | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-10 | service_tiers | Change a price | ⛔ | ⛔ | ⛔ (SRS 6) | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-11 | service_categories | Change a commission rate | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-12 | service_areas / services | Deactivate or delete | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-13 | barangay_adjacency | Read pairs | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
+| TC-RLS-14 | barangay_adjacency | Add or delete a pair | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
 | TC-RLS-15 | any | Admin rights after the Admin is deactivated | n/a | n/a | n/a | ⛔ | n/a | test-rls, test-auth-roles | |
 
 ## 3. Data rules enforced by the database
 
 | TC ID | Rule | Expected | Script | Status |
 |---|---|---|---|---|
-| TC-DB-01 | BR-03 warranty default by level | Basic 7, Standard 14, Complex 30 days when not given | test-rls | |
-| TC-DB-02 | BR-03 one tier per level | A second Basic tier for the same service is rejected | test-rls | |
-| TC-DB-03 | BR-01 price above zero | Price 0 is rejected | test-rls | |
-| TC-DB-04 | BR-02 commission rate below 100 percent | Rate 1.0 is rejected | test-rls | |
-| TC-DB-05 | BR-06 neighbors in both directions | Adding A–B adds B–A; deleting A–B deletes B–A | test-rls | |
-| TC-DB-06 | BR-06 no self-neighbor | A–A is rejected | test-rls | |
+| TC-DB-01 | BR-03 warranty default by level | Basic 7, Standard 14, Complex 30 days when not given | test-rls | Pass |
+| TC-DB-02 | BR-03 one tier per level | A second Basic tier for the same service is rejected | test-rls | Pass |
+| TC-DB-03 | BR-01 price above zero | Price 0 is rejected | test-rls | Pass |
+| TC-DB-04 | BR-02 commission rate below 100 percent | Rate 1.0 is rejected | test-rls | Pass |
+| TC-DB-05 | BR-06 neighbors in both directions | Adding A–B adds B–A; deleting A–B deletes B–A | test-rls | Pass |
+| TC-DB-06 | BR-06 no self-neighbor | A–A is rejected | test-rls | Pass |
 | TC-DB-07 | Sign-up role | A new account is always Customer, whatever the sign-up data says | test-auth-roles | |
 
 ## 4. Run log
@@ -58,7 +58,7 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 |---|---|---|---|---|
 | | rls-enabled.sql | | | |
 | | test-auth-roles.mjs | | | |
-| | test-rls.mjs | | | |
+| 2026-12-13 | test-rls.mjs | 78 passed, 0 failed | Accious22 (PM) | Live Supabase after applying 0002; all temporary rows and users cleaned up |
 
 ## Not covered yet
 
