@@ -26,9 +26,9 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 
 | TC ID | Table | Action | C | T | K | A | Anon | Script | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-RLS-03 | profiles | Read another customer's profile | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls (C, T), test-auth-roles (A, Anon) | |
-| TC-RLS-04 | profiles | Read or edit own profile (not `is_active`) | ✅ | ✅ | ✅ | ✅ | n/a | test-auth-roles | |
-| TC-RLS-05 | user_roles | Change own role, insert a role, call `assign_role()` | ⛔ | ⛔ | ⛔ | ✅ (not own role) | ⛔ | test-auth-roles | |
+| TC-RLS-03 | profiles | Read another customer's profile | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls (C, T), test-auth-roles (A, Anon) | Pass |
+| TC-RLS-04 | profiles | Read or edit own profile (not `is_active`) | ✅ | ✅ | ✅ | ✅ | n/a | test-auth-roles | Pass |
+| TC-RLS-05 | user_roles | Change own role, insert a role, call `assign_role()` | ⛔ | ⛔ | ⛔ | ✅ (not own role) | ⛔ | test-auth-roles | Pass |
 | TC-RLS-06 | service_areas, service_categories, services | Read active rows | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
 | TC-RLS-07 | service_areas, service_categories, services | Read inactive rows | ⛔ | ⛔ | ✅ | ✅ | ⛔ | test-rls | Pass |
 | TC-RLS-08 | service_tiers | Read tiers and prices | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
@@ -38,7 +38,7 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 | TC-RLS-12 | service_areas / services | Deactivate or delete | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
 | TC-RLS-13 | barangay_adjacency | Read pairs | ✅ | ✅ | ✅ | ✅ | ⛔ | test-rls | Pass |
 | TC-RLS-14 | barangay_adjacency | Add or delete a pair | ⛔ | ⛔ | ⛔ | ✅ | ⛔ | test-rls | Pass |
-| TC-RLS-15 | any | Admin rights after the Admin is deactivated | n/a | n/a | n/a | ⛔ | n/a | test-rls, test-auth-roles | |
+| TC-RLS-15 | any | Admin rights after the Admin is deactivated | n/a | n/a | n/a | ⛔ | n/a | test-rls, test-auth-roles | Pass |
 
 ## 3. Data rules enforced by the database
 
@@ -50,14 +50,14 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 | TC-DB-04 | BR-02 commission rate below 100 percent | Rate 1.0 is rejected | test-rls | Pass |
 | TC-DB-05 | BR-06 neighbors in both directions | Adding A–B adds B–A; deleting A–B deletes B–A | test-rls | Pass |
 | TC-DB-06 | BR-06 no self-neighbor | A–A is rejected | test-rls | Pass |
-| TC-DB-07 | Sign-up role | A new account is always Customer, whatever the sign-up data says | test-auth-roles | |
+| TC-DB-07 | Sign-up role | A new account is always Customer, whatever the sign-up data says | test-auth-roles | Pass |
 
 ## 4. Run log
 
 | Date | Script | Result | Tester | Notes |
 |---|---|---|---|---|
 | 2026-12-13 | rls-enabled.sql | Every table has RLS enabled; no table without RLS | Accious22 (PM) | Run in the Supabase SQL Editor after applying 0002 |
-| | test-auth-roles.mjs | | | |
+| | test-auth-roles.mjs | | | Pass |
 | 2026-12-13 | test-rls.mjs | 78 passed, 0 failed | Accious22 (PM) | Live Supabase after applying 0002; all temporary rows and users cleaned up |
 
 ## Not covered yet
