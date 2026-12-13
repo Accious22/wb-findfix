@@ -1,6 +1,6 @@
 # RLS Test Results: Schema v1
 
-**Related issues:** FF-16 (#16), FF-14 (#14), FF-15 (#15) | **Requirements:** SEC-02, REQ-CUS-01, REQ-ADM-03, REQ-ADM-07, BR-01, BR-02, BR-03, BR-06 | **Tested on:** live Supabase project | **Tester:** | **Date:**
+**Related issues:** FF-16 (#16), FF-14 (#14), FF-15 (#15) | **Requirements:** SEC-02, REQ-CUS-01, REQ-ADM-03, REQ-ADM-07, BR-01, BR-02, BR-03, BR-06 | **Tested on:** live Supabase project | **Tester:** Accious22 (PM) | **Date:** December 13, 2026
 
 Schema v1 = migrations `0001_identity_profiles_and_roles.sql` (profiles, user_roles) and `0002_catalog_and_service_areas.sql` (service_areas, barangay_adjacency, service_categories, services, service_tiers).
 
@@ -8,8 +8,8 @@ Schema v1 = migrations `0001_identity_profiles_and_roles.sql` (profiles, user_ro
 
 1. Apply both migrations to the Supabase project (SQL Editor, in order).
 2. RLS enabled: run `supabase/checks/rls-enabled.sql` in the SQL Editor. Query 2 must return no rows.
-3. Identity tables: `node scripts/supabase/test-auth-roles.mjs` (FF-15, 16 checks).
-4. Catalog tables: `node scripts/supabase/test-rls.mjs` (FF-16).
+3. Identity tables: `node scripts/supabase/test-auth-roles.mjs` (FF-15, 18 checks).
+4. Catalog tables: `node scripts/supabase/test-rls.mjs` (FF-16, 78 checks).
 
 Both scripts create temporary users and rows, sign in as each role with the publishable key, and delete everything at the end. Keys come from `.env.local` and are never printed. Paste the summary line of each run (for example `92 passed, 0 failed.`) below.
 
