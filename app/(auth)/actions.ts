@@ -12,7 +12,9 @@ import {
   type LoginField,
   type RegisterField,
 } from "@/lib/auth-validation";
+import { DASHBOARD_BY_ROLE } from "@/lib/auth";
 import { createClient } from "@/lib/supabase-server";
+import type { Role } from "@/types";
 
 export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered";
 
@@ -44,9 +46,21 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   if (hasErrors(errors)) return { status: "invalid", errors, values };
 
   let error: AuthErrorLike | null;
+  let destination = "/";
   try {
     const supabase = await createClient();
-    ({ error } = await supabase.auth.signInWithPassword({ email: input.email, password: input.password }));
+    const result = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
+    error = result.error;
+    if (!error && result.data.user) {
+      // REQ-AUTH-02: send each role to its own dashboard. RLS lets a user read only their own role.
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", result.data.user.id)
+        .maybeSingle();
+      const role = roleRow?.role as Role | undefined;
+      if (role && role in DASHBOARD_BY_ROLE) destination = DASHBOARD_BY_ROLE[role];
+    }
   } catch {
     return { status: "unavailable", errors: {}, values };
   }
@@ -62,8 +76,8 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     return { status: "unavailable", errors: {}, values };
   }
 
-  // Sending each role to its own dashboard (REQ-AUTH-02) is added with FF-10 and FF-13.
-  redirect("/");
+  // Blocking another role's pages (route guards) comes with FF-13.
+  redirect(destination);
 }
 
 export async function register(_previous: RegisterState, formData: FormData): Promise<RegisterState> {
