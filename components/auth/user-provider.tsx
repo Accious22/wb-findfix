@@ -1,4 +1,4 @@
-te"use client";
+"use client";
 
 import { createContext, use } from "react";
 import type { ReactNode } from "react";
