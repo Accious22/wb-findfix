@@ -45,6 +45,7 @@ const check = (ok, msg) => {
 
 const stamp = Date.now();
 const created = [];
+let tempAreaId = null;
 
 /** Creates a user with a role and returns the session cookies the app would set. */
 async function sessionFor(role) {
@@ -76,11 +77,16 @@ async function sessionFor(role) {
   return { id: data.user.id, cookie, ssr };
 }
 
-/** Requests a path without following redirects; returns the status and redirect path. */
+const baseOrigin = new URL(base).origin;
+
+/** Requests a path without following redirects; returns the status and redirect path (or full URL if off-site). */
 async function visit(path, cookie) {
   const res = await fetch(new URL(path, base), { redirect: "manual", headers: cookie ? { cookie } : {} });
   const loc = res.headers.get("location");
-  return { status: res.status, location: loc ? new URL(loc, base).pathname + new URL(loc, base).search : null };
+  if (!loc) return { status: res.status, location: null };
+  const resolved = new URL(loc, base);
+  const location = resolved.origin === baseOrigin ? resolved.pathname + resolved.search : resolved.href;
+  return { status: res.status, location };
 }
 
 try {
@@ -117,11 +123,33 @@ try {
   check((await visit("/login?next=/profile", c)).location === "/profile", "customer: /login?next=/profile goes to /profile");
   check((await visit("/login?next=/admin", c)).location === "/customer", "customer: /login?next=/admin goes to /customer");
   check((await visit("/login?next=//evil.example", c)).location === "/customer", "customer: /login?next=//evil.example stays on site");
+  check((await visit("/login?next=/%5Cevil.example", c)).location === "/customer", "customer: /login?next=/\\evil.example stays on site");
+  check((await visit("/login?next=/%09/evil.example", c)).location === "/customer", "customer: /login?next=/<tab>/evil.example stays on site");
+  check((await visit("/login?next=/%0A/evil.example", c)).location === "/customer", "customer: /login?next=/<newline>/evil.example stays on site");
+  check((await visit("/login?next=https://evil.example", c)).location === "/customer", "customer: /login?next=https://evil.example stays on site");
 
-  // Profile edit through RLS (the same update the profile Server Action makes)
+  // Profile edit through RLS (name, normalized phone, and barangay from service_areas)
+  const areaRes = await admin
+    .from("service_areas")
+    .insert({ name: `FF13 Test Barangay ${stamp}`, city: "Test City", is_active: true })
+    .select("id")
+    .single();
+  if (areaRes.error) throw new Error(`create temp service_area: ${areaRes.error.message}`);
+  tempAreaId = areaRes.data.id;
+
   const tech = sessions.technician;
-  const save = await tech.ssr.from("profiles").update({ full_name: "Ramon Santos", phone: "0917 123 4567" }).eq("id", tech.id).select("full_name, phone");
-  check(!save.error && save.data?.[0]?.phone === "0917 123 4567", "technician: edits own name and phone");
+  const save = await tech.ssr
+    .from("profiles")
+    .update({ full_name: "Ramon Santos", phone: "+639171234567", area_id: tempAreaId })
+    .eq("id", tech.id)
+    .select("full_name, phone, area_id");
+  check(
+    !save.error &&
+      save.data?.[0]?.full_name === "Ramon Santos" &&
+      save.data?.[0]?.phone === "+639171234567" &&
+      save.data?.[0]?.area_id === tempAreaId,
+    "technician: edits own name, normalized phone, and barangay",
+  );
   const other = await tech.ssr.from("profiles").update({ full_name: "Hacked" }).eq("id", sessions.customer.id).select("id");
   check(!other.error && other.data.length === 0, "technician: cannot edit another user's profile");
 
@@ -132,6 +160,10 @@ try {
 } catch (error) {
   check(false, error.message);
 } finally {
+  if (tempAreaId) {
+    const delArea = await admin.from("service_areas").delete().eq("id", tempAreaId);
+    if (delArea.error) check(false, `cleanup: temp service_area not deleted (${delArea.error.message})`);
+  }
   for (const id of created) {
     const del = await admin.auth.admin.deleteUser(id);
     if (del.error) check(false, `cleanup: user not deleted (${del.error.message})`);

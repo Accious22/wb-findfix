@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateProfile, type ProfileFormState } from "./actions";
 
 type Area = { id: string; name: string; city: string };
@@ -8,7 +8,7 @@ type Area = { id: string; name: string; city: string };
 const initialState: ProfileFormState = { status: "idle" };
 
 const inputClass =
-  "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 aria-invalid:border-red-600 disabled:bg-gray-100 disabled:text-gray-500 dark:border-gray-600 dark:bg-transparent dark:aria-invalid:border-red-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-400";
+  "mt-1 block min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 aria-invalid:border-red-600 disabled:bg-gray-100 disabled:text-gray-500 dark:border-gray-600 dark:bg-gray-950 dark:aria-invalid:border-red-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-400";
 
 export function ProfileForm({
   fullName,
@@ -24,7 +24,9 @@ export function ProfileForm({
   areas: Area[];
 }) {
   const [state, formAction, pending] = useActionState(updateProfile, initialState);
+  const [selectedArea, setSelectedArea] = useState(areaId ?? "");
   const errors = state.fieldErrors ?? {};
+  const hasAreas = areas.length > 0;
 
   return (
     <form action={formAction} className="space-y-5" noValidate>
@@ -45,7 +47,7 @@ export function ProfileForm({
           className={inputClass}
         />
         {errors.full_name && (
-          <p id="full_name-error" className="mt-1 text-sm text-red-700 dark:text-red-400">
+          <p id="full_name-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">
             {errors.full_name}
           </p>
         )}
@@ -71,15 +73,20 @@ export function ProfileForm({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
+          placeholder="0917 123 4567"
           maxLength={20}
           defaultValue={state.values?.phone ?? phone ?? ""}
           aria-invalid={Boolean(errors.phone)}
-          aria-describedby={errors.phone ? "phone-error" : undefined}
+          aria-describedby={errors.phone ? "phone-error" : "phone-hint"}
           className={inputClass}
         />
-        {errors.phone && (
-          <p id="phone-error" className="mt-1 text-sm text-red-700 dark:text-red-400">
+        {errors.phone ? (
+          <p id="phone-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">
             {errors.phone}
+          </p>
+        ) : (
+          <p id="phone-hint" className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Philippine mobile number, saved as +639XXXXXXXXX.
           </p>
         )}
       </div>
@@ -88,7 +95,16 @@ export function ProfileForm({
         <label htmlFor="area_id" className="block text-sm font-medium">
           Barangay
         </label>
-        <select id="area_id" name="area_id" defaultValue={areaId ?? ""} disabled className={inputClass} aria-describedby="area-hint">
+        <select
+          id="area_id"
+          name="area_id"
+          value={selectedArea}
+          onChange={(event) => setSelectedArea(event.target.value)}
+          disabled={!hasAreas}
+          aria-invalid={Boolean(errors.area_id)}
+          aria-describedby={errors.area_id ? "area-error" : "area-hint"}
+          className={inputClass}
+        >
           <option value="">Select your barangay</option>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>
@@ -96,9 +112,17 @@ export function ProfileForm({
             </option>
           ))}
         </select>
-        <p id="area-hint" className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          Barangay selection opens when the service area list is added.
-        </p>
+        {errors.area_id ? (
+          <p id="area-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">
+            {errors.area_id}
+          </p>
+        ) : (
+          <p id="area-hint" className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {hasAreas
+              ? "Optional. Used as your default service area."
+              : "No service areas are available yet."}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -109,7 +133,11 @@ export function ProfileForm({
         >
           {pending ? "Saving…" : "Save changes"}
         </button>
-        <p role="status" aria-live="polite" className={state.status === "error" ? "text-sm text-red-700 dark:text-red-400" : "text-sm text-green-800 dark:text-green-400"}>
+        <p
+          role="status"
+          aria-live="polite"
+          className={state.status === "error" ? "text-sm text-red-700 dark:text-red-400" : "text-sm text-green-800 dark:text-green-400"}
+        >
           {state.message}
         </p>
       </div>

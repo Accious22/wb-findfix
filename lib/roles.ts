@@ -33,11 +33,22 @@ export function roleForPath(pathname: string): Role | null {
 export const isSignedInPath = (pathname: string) => SIGNED_IN_PATHS.some((p) => matches(pathname, p));
 export const isSignedOutPath = (pathname: string) => SIGNED_OUT_PATHS.some((p) => matches(pathname, p));
 
+const LOCAL_ORIGIN = "http://local.invalid";
+
 /**
  * A safe "next" target after login: a same-site path only, never another origin
- * ("//evil.com" and "/\evil.com" are rejected).
+ * (rejects "//evil.com", "/\evil.com", and control-character bypasses like "/\t/evil.com").
  */
 export function safeNextPath(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
-  return next;
+  if (!next || !next.startsWith("/") || /[\u0000-\u001f\u007f]/.test(next)) return null;
+  let url: URL;
+  try {
+    url = new URL(next, LOCAL_ORIGIN);
+  } catch {
+    return null;
+  }
+  if (url.origin !== LOCAL_ORIGIN) return null;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return null;
+  return path;
 }
