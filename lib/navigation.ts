@@ -19,7 +19,7 @@ export type NavItem = {
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   customer: [
     { label: "Home", href: "/customer", available: true },
-    { label: "Services", href: "/customer/services", available: false }, // FF-19
+    { label: "Services", href: "/customer/services", available: true },
     { label: "My jobs", href: "/customer/jobs", available: false }, // FF-21
     { label: "Profile", href: "/profile", available: false }, // FF-13
   ],
