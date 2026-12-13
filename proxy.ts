@@ -1,10 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import type { Role } from "@/types";
+import {
+  DASHBOARD_BY_ROLE,
+  isSignedInPath,
+  isSignedOutPath,
+  roleForPath,
+  safeNextPath,
+} from "@/lib/roles";
 
 /**
- * Keeps the Supabase session cookie fresh on every page request (FF-15).
- * It only refreshes the session; role-based redirects are added in FF-13.
- * Authorization is enforced by RLS in the database, never by this file alone.
+ * Refreshes the Supabase session (FF-15) and routes each user by role (FF-13, REQ-AUTH-02):
+ * - Signed out on a module page or /profile: go to /login?next=<path>.
+ * - Signed in on another role's module page: go to their own dashboard.
+ * - Signed in on /login or /register: go to their dashboard (or a safe ?next= path).
+ * - A deactivated account (REQ-ADM-01) or one with no role is treated as signed out.
+ *
+ * This is routing only. RLS in the database still decides what data each user can read or
+ * change, and every Server Action re-checks the session itself.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -27,12 +40,63 @@ export async function proxy(request: NextRequest) {
   });
 
   // Refreshes an expired access token and writes the new cookies to the response.
-  await supabase.auth.getUser();
+  // getUser() validates the token with Supabase Auth instead of trusting the cookie.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+  const moduleRole = roleForPath(pathname);
+  const needsSession = moduleRole !== null || isSignedInPath(pathname);
+  const signedOutPage = isSignedOutPath(pathname);
+
+  // Public pages need no role lookup.
+  if (!needsSession && !signedOutPage) return response;
+
+  const role = user ? await activeRole(supabase, user.id) : null;
+
+  // Redirects must carry the refreshed session cookies, or the user is signed out next request.
+  const redirectTo = (path: string) => {
+    const target = NextResponse.redirect(new URL(path, request.url));
+    response.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
+    return target;
+  };
+
+  if (!role) {
+    if (needsSession) {
+      const login = new URLSearchParams({ next: `${pathname}${search}` });
+      return redirectTo(`/login?${login}`);
+    }
+    return response;
+  }
+
+  if (signedOutPage) {
+    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+    const nextRole = next ? roleForPath(next.split("?")[0]) : null;
+    // Honour ?next= only when this user may open it.
+    const allowed = next && (nextRole === null || nextRole === role);
+    return redirectTo(allowed ? next : DASHBOARD_BY_ROLE[role]);
+  }
+
+  if (moduleRole && moduleRole !== role) return redirectTo(DASHBOARD_BY_ROLE[role]);
 
   return response;
 }
 
+/** The user's role if their profile is active, otherwise null. RLS lets users read their own rows. */
+async function activeRole(
+  supabase: ReturnType<typeof createServerClient>,
+  userId: string,
+): Promise<Role | null> {
+  const [{ data: profile }, { data: roleRow }] = await Promise.all([
+    supabase.from("profiles").select("is_active").eq("id", userId).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (!profile?.is_active || !roleRow) return null;
+  return roleRow.role as Role;
+}
+
 export const config = {
-  // Skip static files, images, and API routes.
+  // Skip static files, images, and API routes. API routes check the session themselves.
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
