@@ -9,6 +9,7 @@
  */
 
 import type {
+  AppSettings,
   Customer,
   Job,
   JobStatusHistory,
@@ -23,6 +24,21 @@ import type {
   TechnicianSkill,
   UserWithRole,
 } from "@/types";
+
+// ---------------------------------------------------------------- Settings
+
+/** app_settings defaults from the ERD. The two fees are placeholders until the Admin sets them (REQ-ADM-04). */
+export const mockAppSettings = {
+  default_commission_rate: 0.15,
+  cancellation_fee: 300,
+  trip_fee: 300,
+  weekly_job_cap: 10,
+  auto_confirm_hours: 48,
+  offer_window_minutes: 15,
+  ai_enabled: true,
+  ai_daily_limit: 5,
+  subscription_lead_days: 3,
+} satisfies AppSettings;
 
 // ---------------------------------------------------------------- Areas
 
@@ -177,6 +193,33 @@ export const mockTechnicianServiceAreas = [
 
 // ---------------------------------------------------------------- Properties and jobs
 
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
+const SAMPLE_SLOTS = [
+  ["08:00", "10:00"],
+  ["10:00", "12:00"],
+  ["13:00", "15:00"],
+  ["15:00", "17:00"],
+] as const;
+
+/** Today's date in Asia/Manila (UTC+8, no daylight saving) plus some days, as YYYY-MM-DD. */
+function manilaDatePlus(days: number): string {
+  const manila = new Date(Date.now() + MANILA_OFFSET_MS);
+  manila.setUTCDate(manila.getUTCDate() + days);
+  return manila.toISOString().slice(0, 10);
+}
+
+/** The next booking slot that starts at least two hours from now: always within 24 hours. */
+function soonSlot(): { scheduled_date: string; slot_start: string; slot_end: string } {
+  const cutoff = Date.now() + 2 * 60 * 60 * 1000;
+  for (const days of [0, 1]) {
+    const date = manilaDatePlus(days);
+    for (const [start, end] of SAMPLE_SLOTS) {
+      if (Date.parse(`${date}T${start}:00+08:00`) >= cutoff) return { scheduled_date: date, slot_start: start, slot_end: end };
+    }
+  }
+  return { scheduled_date: manilaDatePlus(1), slot_start: "15:00", slot_end: "17:00" };
+}
+
 export const mockProperties = [
   { id: "prop-ana-home", customer_id: "user-customer-ana", label: "Home", address_line: "12 Sampaguita St.", area_id: "area-pulo" },
   { id: "prop-carlo-unit-1", customer_id: "user-customer-carlo", label: "Apartment Unit 1", address_line: "45 Rizal Ave., Unit 1", area_id: "area-sala" },
@@ -191,6 +234,10 @@ export const mockJobs = [
   { id: "job-4", ticket: "FIX-2026-000004", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-computer-standard", technician_id: null, status: "escalated", scheduled_date: "2026-12-10", slot_start: "14:00", slot_end: "16:00", price_snapshot: 900, commission_rate_snapshot: 0.15, is_urgent: false, description: "Office laptop will not boot.", created_at: "2026-12-06T09:00:00Z" },
   { id: "job-5", ticket: "FIX-2026-000005", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-aircon-basic", technician_id: null, status: "requested", scheduled_date: "2026-12-12", slot_start: "08:00", slot_end: "10:00", price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: null, created_at: "2026-12-07T00:30:00Z" },
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
+  // Upcoming bookings for the sample customer, so cancel and reschedule (FF-41) always have one
+  // inside and one outside the 24-hour fee window. Their dates follow today's date.
+  { id: "job-7", ticket: "FIX-2026-000007", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-aircon-basic", technician_id: "user-tech-ramon", status: "assigned", ...soonSlot(), price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bedroom aircon smells musty.", created_at: "2026-12-10T02:00:00Z" },
+  { id: "job-8", ticket: "FIX-2026-000008", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-basic", technician_id: null, status: "awaiting_assignment", scheduled_date: manilaDatePlus(5), slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bathroom faucet will not shut off fully.", created_at: "2026-12-12T06:30:00Z" },
 ] satisfies Job[];
 
 /** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
@@ -220,4 +267,9 @@ export const mockJobStatusHistory = [
   { job_id: "job-6", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-04T11:40:00Z" },
   { job_id: "job-6", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T07:20:00Z" },
   { job_id: "job-6", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-05T08:30:00Z" },
+  { job_id: "job-7", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-10T02:00:00Z" },
+  { job_id: "job-7", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-10T02:00:05Z" },
+  { job_id: "job-7", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T02:40:00Z" },
+  { job_id: "job-8", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-12T06:30:00Z" },
+  { job_id: "job-8", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-12T06:30:05Z" },
 ] satisfies JobStatusHistory[];

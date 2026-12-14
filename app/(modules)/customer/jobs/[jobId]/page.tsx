@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
+import { buttonClasses, Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
 import { TIER_LABEL } from "@/lib/catalog-data";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
+import { CHANGEABLE_STATUSES } from "@/lib/job-changes";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 
@@ -67,6 +68,20 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
             <Row label="Technician">{booking.technicianName ?? "Finding a technician"}</Row>
             {booking.description && <Row label="Your notes">{booking.description}</Row>}
           </dl>
+          {/* FF-41: the fee and the free slots are checked on each screen, since they depend on the time. */}
+          {CHANGEABLE_STATUSES.includes(booking.status) && (
+            <div className="mt-4 flex flex-col gap-2 border-t border-gray-200 pt-4 sm:flex-row dark:border-gray-800">
+              <Link href={`/customer/jobs/${booking.id}/reschedule`} className={buttonClasses({ variant: "secondary" })}>
+                Reschedule
+              </Link>
+              <Link
+                href={`/customer/jobs/${booking.id}/cancel`}
+                className={buttonClasses({ variant: "ghost", className: "text-red-600 dark:text-red-400" })}
+              >
+                Cancel booking
+              </Link>
+            </div>
+          )}
         </Card>
 
         <Card title="History" description="Every status change, oldest first.">
