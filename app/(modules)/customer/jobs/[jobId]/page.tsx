@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
+import { buttonClasses, Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
 import { TIER_LABEL } from "@/lib/catalog-data";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
@@ -40,7 +40,12 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
             <StatusBadge status={booking.status} />
           </div>
         </div>
-        <SampleDataNotice className="self-start sm:self-auto" />
+        <div className="flex flex-wrap items-center gap-3">
+          <SampleDataNotice />
+          <Link href={`/customer/jobs/${booking.id}/track`} className={buttonClasses({ size: "sm" })}>
+            {booking.filter === "active" ? "Track job" : "View timeline"}
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

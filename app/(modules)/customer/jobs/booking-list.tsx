@@ -72,12 +72,16 @@ export function BookingList({ bookings }: { bookings: CustomerBooking[] }) {
                   {formatCurrency(booking.price_snapshot)} · Technician: {booking.technicianName ?? "finding one"}
                 </p>
               </div>
-              <Link
-                href={`/customer/jobs/${booking.id}`}
-                className={buttonClasses({ variant: "secondary", className: "shrink-0" })}
-              >
-                Details
-              </Link>
+              <div className="flex shrink-0 gap-2">
+                {booking.filter === "active" && (
+                  <Link href={`/customer/jobs/${booking.id}/track`} className={buttonClasses()}>
+                    Track
+                  </Link>
+                )}
+                <Link href={`/customer/jobs/${booking.id}`} className={buttonClasses({ variant: "secondary" })}>
+                  Details
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
