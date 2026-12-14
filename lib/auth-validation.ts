@@ -49,6 +49,11 @@ export function readRegisterForm(formData: FormData): RegisterInput {
   };
 }
 
+/** True when phone is a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX, spaces/dashes allowed). */
+export function isValidPhone(phone: string): boolean {
+  return PH_MOBILE_PATTERN.test(phone.replace(/[\s-]/g, ""));
+}
+
 /** 09171234567 and +63 917 123 4567 both become +639171234567. */
 export function normalizePhone(phone: string): string {
   const compact = phone.replace(/[\s-]/g, "");
@@ -86,7 +91,7 @@ export function validateRegister(input: RegisterInput): FieldErrors<RegisterFiel
   if (email) errors.email = email;
 
   if (!input.phone) errors.phone = "Enter your mobile number.";
-  else if (!PH_MOBILE_PATTERN.test(input.phone)) errors.phone = "Enter a mobile number like 0917 123 4567.";
+  else if (!isValidPhone(input.phone)) errors.phone = "Enter a mobile number like 0917 123 4567.";
 
   if (input.password.length < PASSWORD_MIN_LENGTH) {
     errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
