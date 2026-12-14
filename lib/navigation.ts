@@ -21,24 +21,24 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: "Home", href: "/customer", available: true },
     { label: "Services", href: "/customer/services", available: true },
     { label: "My jobs", href: "/customer/jobs", available: false }, // FF-21
-    { label: "Profile", href: "/profile", available: false }, // FF-13
+    { label: "Profile", href: "/profile", available: true },
   ],
   technician: [
     { label: "Home", href: "/technician", available: true },
     { label: "Offers", href: "/technician/offers", available: false },
     { label: "Jobs", href: "/technician/jobs", available: false },
-    { label: "Profile", href: "/profile", available: false }, // FF-13
+    { label: "Profile", href: "/profile", available: true },
   ],
   coordinator: [
     { label: "Home", href: "/coordinator", available: true },
     { label: "Dispatch", href: "/coordinator/dispatch", available: false }, // FF-34
     { label: "Payments", href: "/coordinator/payments", available: false },
-    { label: "Profile", href: "/profile", available: false }, // FF-13
+    { label: "Profile", href: "/profile", available: true },
   ],
   admin: [
     { label: "Home", href: "/admin", available: true },
     { label: "Users", href: "/admin/users", available: false },
     { label: "Catalog", href: "/admin/catalog", available: false },
-    { label: "Profile", href: "/profile", available: false }, // FF-13
+    { label: "Profile", href: "/profile", available: true },
   ],
 };
