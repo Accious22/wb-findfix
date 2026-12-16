@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Button, Card, StatCard, StatusBadge } from "@/components/ui";
+import Link from "next/link";
+import { buttonClasses, Card, StatCard, StatusBadge } from "@/components/ui";
 import { getCustomerDashboard } from "@/lib/dashboard-data";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -17,9 +18,9 @@ export default function CustomerHome() {
         title={`Hi, ${user.full_name.split(" ")[0]}`}
         subtitle="Track your bookings and book trusted home services."
       />
-      <Button size="lg" disabled className="sm:self-start">
-        + New booking (coming soon)
-      </Button>
+      <Link href="/customer/book" className={buttonClasses({ size: "lg", className: "sm:self-start" })}>
+        + New booking
+      </Link>
 
       <div className="grid grid-cols-3 gap-3">
         <StatCard label="Active jobs" value={stats.active} />
