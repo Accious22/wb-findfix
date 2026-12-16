@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Card, SampleDataNotice, StatusBadge } from "@/components/ui";
+import { buttonClasses, Card, SampleDataNotice, StatusBadge } from "@/components/ui";
 import { getActiveServiceIds, getServiceDetail, TIER_LABEL } from "@/lib/catalog-data";
 import { formatCurrency } from "@/lib/utils";
 
@@ -47,9 +47,12 @@ export default async function ServiceDetailPage({ params }: PageProps<"/customer
                 description={`${tier.warranty_days}-day service warranty`}
                 action={<StatusBadge tone="info">Fixed price</StatusBadge>}
                 footer={
-                  <Button fullWidth disabled>
-                    Book (coming soon)
-                  </Button>
+                  <Link
+                    href={`/customer/book?service=${service.id}&tier=${tier.id}`}
+                    className={buttonClasses({ fullWidth: true })}
+                  >
+                    Book {TIER_LABEL[tier.level]}
+                  </Link>
                 }
               >
                 <div className="flex flex-col gap-4">
