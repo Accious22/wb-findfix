@@ -83,6 +83,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     if (index === 0 && !tier) return { tier: "Choose a service and one of its price options." };
     if (index === 1) {
       if (form.propertyId === "new" && form.addressLine.trim().length < 5) return { address: "Enter your street address." };
+      if (form.propertyId === "new" && form.addressLine.length > 200) return { address: "Keep the address under 200 characters." };
       if (!areaId) return { address: "Choose your barangay." };
     }
     if (index === 2 && (!form.date || !form.slotStart)) return { slot: "Pick a date and a time slot." };
@@ -131,6 +132,35 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
       </section>
     );
   }
+
+  const summary = (
+    <>
+      {service ? (
+        <dl className="flex flex-col gap-2 text-sm">
+          <SummaryRow label="Service" value={service.name} />
+          {tier && <SummaryRow label="Option" value={`${TIER_LABEL[tier.level]} · ${tier.warranty_days}-day warranty`} />}
+          {address && <SummaryRow label="Address" value={`${address}${areaName ? `, ${areaName}` : ""}`} />}
+          {form.date && form.slotStart && <SummaryRow label="Schedule" value={`${formatDay(form.date)}, ${formatSlot(form.slotStart)}`} />}
+          {form.notes.trim() && <SummaryRow label="Notes" value={form.notes.trim()} />}
+        </dl>
+      ) : (
+        <p className="text-sm text-gray-500 dark:text-gray-400">Choose a service to start.</p>
+      )}
+      {tier && (
+        <div className="flex items-end justify-between border-t border-gray-200 pt-3 dark:border-gray-800">
+          <div className="flex flex-col gap-1">
+            <span className="text-sm text-gray-500 dark:text-gray-400">Total</span>
+            <StatusBadge tone="info">Fixed price</StatusBadge>
+          </div>
+          <span className="text-2xl font-semibold tabular-nums">{formatCurrency(tier.price)}</span>
+        </div>
+      )}
+      <p className="text-xs text-gray-500 dark:text-gray-400">
+        Includes labor and the standard trip. Parts are extra only if the option says so, and any extra charge needs your
+        approval first.
+      </p>
+    </>
+  );
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
@@ -196,7 +226,11 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                   ))}
               </fieldset>
             )}
-            {errors.tier && <p className="text-sm text-red-600 dark:text-red-400">{errors.tier}</p>}
+            {errors.tier && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {errors.tier}
+              </p>
+            )}
           </div>
         )}
 
@@ -236,6 +270,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                   label="Street address"
                   placeholder="12 Sampaguita St."
                   autoComplete="street-address"
+                  maxLength={200}
                   value={form.addressLine}
                   onChange={(e) => update({ addressLine: e.target.value })}
                 />
@@ -249,7 +284,11 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                 />
               </div>
             )}
-            {errors.address && <p className="text-sm text-red-600 dark:text-red-400">{errors.address}</p>}
+            {errors.address && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {errors.address}
+              </p>
+            )}
           </div>
         )}
 
@@ -273,7 +312,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                           type="button"
                           disabled={!open}
                           aria-pressed={form.date === date}
-                          onClick={() => setForm((f) => ({ ...f, date, slotStart: "" }))}
+                          onClick={() => update({ date, slotStart: "" })}
                           className={chip(form.date === date)}
                         >
                           {formatDay(date)}
@@ -294,7 +333,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                             type="button"
                             disabled={!open}
                             aria-pressed={form.slotStart === slot.start}
-                            onClick={() => setForm((f) => ({ ...f, slotStart: slot.start }))}
+                            onClick={() => update({ slotStart: slot.start })}
                             className={chip(form.slotStart === slot.start)}
                           >
                             {formatSlot(slot.start)}
@@ -315,19 +354,31 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                 rows={3}
                 maxLength={500}
                 value={form.notes}
-                onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                onChange={(e) => update({ notes: e.target.value })}
                 placeholder="Describe the problem…"
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base focus:outline-2 focus:outline-blue-600 sm:text-sm dark:border-gray-700 dark:bg-gray-950"
               />
             </label>
-            {errors.slot && <p className="text-sm text-red-600 dark:text-red-400">{errors.slot}</p>}
-            {errors.notes && <p className="text-sm text-red-600 dark:text-red-400">{errors.notes}</p>}
+            {errors.slot && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {errors.slot}
+              </p>
+            )}
+            {errors.notes && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {errors.notes}
+              </p>
+            )}
           </div>
         )}
 
         {step === 3 && service && tier && (
           <div className="flex flex-col gap-3 text-sm">
             <p>Check the details, then confirm. The price below is locked when you confirm.</p>
+            {/* Below lg the side summary sits under the buttons, so show the review here, above Confirm. */}
+            <div className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 lg:hidden dark:border-gray-800">
+              {summary}
+            </div>
             {failed && (
               <p role="alert" className="text-red-600 dark:text-red-400">
                 We couldn&apos;t confirm your booking. Please try again.
@@ -354,31 +405,16 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
         </div>
       </section>
 
-      <aside className="flex flex-col gap-3 rounded-2xl border border-gray-200 p-4 sm:p-5 dark:border-gray-800" aria-label="Summary">
+      <aside
+        className={cn(
+          "flex-col gap-3 rounded-2xl border border-gray-200 p-4 sm:p-5 dark:border-gray-800",
+          // On step 4 the review is shown above Confirm on small screens, so this copy is only for lg.
+          step === STEPS.length - 1 ? "hidden lg:flex" : "flex",
+        )}
+        aria-label="Summary"
+      >
         <h2 className="font-semibold">Summary</h2>
-        {service ? (
-          <dl className="flex flex-col gap-2 text-sm">
-            <SummaryRow label="Service" value={service.name} />
-            {tier && <SummaryRow label="Option" value={`${TIER_LABEL[tier.level]} · ${tier.warranty_days}-day warranty`} />}
-            {address && <SummaryRow label="Address" value={`${address}${areaName ? `, ${areaName}` : ""}`} />}
-            {form.date && form.slotStart && <SummaryRow label="Schedule" value={`${formatDay(form.date)}, ${formatSlot(form.slotStart)}`} />}
-          </dl>
-        ) : (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Choose a service to start.</p>
-        )}
-        {tier && (
-          <div className="flex items-end justify-between border-t border-gray-200 pt-3 dark:border-gray-800">
-            <div className="flex flex-col gap-1">
-              <span className="text-sm text-gray-500 dark:text-gray-400">Total</span>
-              <StatusBadge tone="info">Fixed price</StatusBadge>
-            </div>
-            <span className="text-2xl font-semibold tabular-nums">{formatCurrency(tier.price)}</span>
-          </div>
-        )}
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          Includes labor and the standard trip. Parts are extra only if the option says so, and any extra charge needs your
-          approval first.
-        </p>
+        {summary}
       </aside>
     </div>
   );
@@ -388,14 +424,15 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
       <dt className="text-gray-500 dark:text-gray-400">{label}</dt>
-      <dd className="font-medium">{value}</dd>
+      <dd className="font-medium break-words whitespace-pre-line">{value}</dd>
     </div>
   );
 }
 
 function chip(selected: boolean): string {
   return cn(
-    "h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    "h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
     "disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300 disabled:line-through dark:disabled:border-gray-800 dark:disabled:text-gray-700",
     selected
       ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
