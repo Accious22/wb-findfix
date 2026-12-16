@@ -61,16 +61,19 @@ export function DispatchBoard({ initialData, actorName }: { initialData: Dispatc
   return (
     <div className="flex flex-col gap-6">
       {/* Phones show one list at a time, picked with these tabs; md and up show all three side by side. */}
-      <div role="tablist" aria-label="Dispatch lists" className="flex gap-2 overflow-x-auto pb-1 md:hidden">
+      <div role="tablist" aria-label="Dispatch lists" className="flex gap-2 overflow-x-auto p-1 md:hidden">
         {lanes.map((lane) => (
           <button
             key={lane.id}
             type="button"
             role="tab"
+            id={`lane-tab-${lane.id}`}
             aria-selected={tab === lane.id}
+            aria-controls={`lane-panel-${lane.id}`}
             onClick={() => setTab(lane.id)}
             className={cn(
-              "h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
+              "h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
               tab === lane.id
                 ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
                 : "border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-900",
@@ -85,6 +88,7 @@ export function DispatchBoard({ initialData, actorName }: { initialData: Dispatc
         {lanes.map((lane) => (
           <section
             key={lane.id}
+            id={`lane-panel-${lane.id}`}
             aria-labelledby={`lane-${lane.id}`}
             className={cn(
               "flex min-w-0 flex-col gap-3 rounded-2xl bg-gray-50 p-3 dark:bg-gray-900/60",
@@ -181,7 +185,7 @@ function JobCard({
       </p>
       {technicianName && <p className="text-sm text-gray-500 dark:text-gray-400">Technician: {technicianName}</p>}
       {reason && <p className="text-sm font-medium text-amber-700 dark:text-amber-300">{reason}</p>}
-      <Button size="sm" variant="secondary" className="self-start" onClick={onOpen}>
+      <Button variant="secondary" className="self-start" onClick={onOpen}>
         {job.technicianId ? "Reassign" : "Assign"}
       </Button>
     </article>
@@ -251,7 +255,7 @@ function AssignDialog({
                 />
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{tech.name}</span>
-                  <span className="text-gray-500 dark:text-gray-400">
+                  <span className="text-gray-600 dark:text-gray-400">
                     {tech.isHomeArea ? "Home barangay" : "Serves this barangay"} · {tech.jobsThisWeek} job
                     {tech.jobsThisWeek === 1 ? "" : "s"} this week
                   </span>

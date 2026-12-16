@@ -32,9 +32,9 @@ export default function CoordinatorHome() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Jobs that need a technician</h2>
-          <Link href="/coordinator/dispatch" className={buttonClasses({ size: "sm", variant: "secondary" })}>
+          <Link href="/coordinator/dispatch" className={buttonClasses({ variant: "secondary", className: "shrink-0 whitespace-nowrap" })}>
             Open dispatch
           </Link>
         </div>

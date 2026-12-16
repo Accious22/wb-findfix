@@ -75,6 +75,11 @@ export type EligibleTechnician = { id: Id; name: string; isHomeArea: boolean; jo
 
 const UNASSIGNED: JobStatus[] = ["requested", "awaiting_assignment"];
 const BUSY: JobStatus[] = ["assigned", "en_route", "arrived", "in_progress", "pending_change_approval"];
+/**
+ * Jobs that count toward a technician's weekly workload (BR-06 W input): Assigned or any later
+ * status. Cancelled jobs do not count, and neither do jobs not yet assigned.
+ */
+const WORKLOAD: JobStatus[] = [...BUSY, "completed", "confirmed", "closed", "disputed", "warranty"];
 const HOUR = 60 * 60 * 1000;
 
 /** Builds the board's data from the sample data. */
@@ -169,7 +174,9 @@ export function eligibleTechnicians(job: DispatchJob, data: DispatchData): Eligi
             other.technicianId === tech.id &&
             BUSY.includes(other.status) &&
             other.scheduledDate === job.scheduledDate &&
-            other.slotStart === job.slotStart,
+            // Any overlap counts, not only the same start (REQ-BKG-05).
+            other.slotStart < job.slotEnd &&
+            job.slotStart < other.slotEnd,
         ),
     )
     .map((tech) => ({
@@ -177,7 +184,7 @@ export function eligibleTechnicians(job: DispatchJob, data: DispatchData): Eligi
       name: tech.name,
       isHomeArea: tech.homeAreaId === job.areaId,
       jobsThisWeek: data.jobs.filter(
-        (other) => other.technicianId === tech.id && BUSY.includes(other.status) && weekStart(other.scheduledDate) === week,
+        (other) => other.technicianId === tech.id && WORKLOAD.includes(other.status) && weekStart(other.scheduledDate) === week,
       ).length,
     }))
     .sort((a, b) => Number(b.isHomeArea) - Number(a.isHomeArea) || a.jobsThisWeek - b.jobsThisWeek || a.name.localeCompare(b.name));
