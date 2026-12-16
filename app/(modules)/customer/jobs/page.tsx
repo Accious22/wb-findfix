@@ -20,7 +20,7 @@ export default function MyJobsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SampleDataNotice />
-          <Link href="/customer/book" className={buttonClasses({ size: "sm" })}>
+          <Link href="/customer/book" className={buttonClasses({ className: "shrink-0 whitespace-nowrap" })}>
             + New booking
           </Link>
         </div>

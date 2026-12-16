@@ -49,17 +49,14 @@ export function bookableDates(now: Date = new Date()): string[] {
   return Array.from({ length: BOOKING_DAYS_AHEAD }, (_, i) => addDays(today, i + 1));
 }
 
-export function tiersForService(serviceId: Id): ServiceTier[] {
-  return mockTiers.filter((tier) => tier.service_id === serviceId);
-}
-
 /**
  * Technicians who could take this job at this slot (REQ-BKG-01, BR-06 hard filters): Active,
  * skilled in the service's category, serving the barangay, and not booked in an overlapping slot.
  */
 export function availableTechnicians(serviceId: Id, areaId: Id, date: string, slotStart: string): Id[] {
   const categoryId = mockServices.find((s) => s.id === serviceId)?.category_id;
-  if (!categoryId) return [];
+  const slot = BOOKING_SLOTS.find((s) => s.start === slotStart);
+  if (!categoryId || !slot) return [];
   return mockTechnicians
     .filter((tech) => tech.status === "active")
     .filter((tech) => mockTechnicianSkills.some((s) => s.technician_id === tech.profile_id && s.category_id === categoryId))
@@ -71,7 +68,9 @@ export function availableTechnicians(serviceId: Id, areaId: Id, date: string, sl
             job.technician_id === tech.profile_id &&
             BUSY_STATUSES.includes(job.status) &&
             job.scheduled_date === date &&
-            job.slot_start === slotStart,
+            // Any overlap counts, not only the same start (REQ-BKG-05): a 09:00-11:00 job blocks 08:00 and 10:00.
+            job.slot_start < slot.end &&
+            job.slot_end > slot.start,
         ),
     )
     .map((tech) => tech.profile_id);
@@ -121,7 +120,9 @@ export function checkBooking(
   } else {
     const property = mockProperties.find((p) => p.id === request.propertyId && p.customer_id === customerId);
     if (!property) errors.address = "Choose one of your addresses.";
-    else areaId = property.area_id;
+    else if (!mockAreas.some((a) => a.id === property.area_id && a.is_active)) {
+      errors.address = "We don't serve that address's barangay yet. Please choose another address.";
+    } else areaId = property.area_id;
   }
 
   if (request.notes.length > 500) errors.notes = "Keep notes under 500 characters.";
