@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * FF-17: creates one test account per role (Customer, Technician, Coordinator, Admin).
+ *
+ * Safe to run more than once. For each account it:
+ * 1. Creates the user with a confirmed email, or finds the existing one.
+ * 2. Sets the role in user_roles (the sign-up trigger always starts as Customer).
+ * 3. Makes sure the profile is active, has the test name, and (Customer) a barangay.
+ *
+ * Passwords are never in the repository (FF-17). Each one comes from .env.local
+ * (TEST_CUSTOMER_PASSWORD and so on). If one is missing for a new account, a strong password
+ * is generated and printed once: copy it to your password manager or the team's private
+ * channel. If it is missing for an existing account, the password is left as it is.
+ * Supabase keys are read from .env.local and never printed.
+ *
+ * Usage: node scripts/supabase/seed-test-accounts.mjs
+ * Run supabase/seed.sql first so the Customer's barangay exists (otherwise it is skipped).
+ */
+import { randomBytes } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  console.error("FAIL  .env.local not found. Copy .env.example to .env.local and fill it in.");
+  process.exit(1);
+}
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !secretKey) {
+  console.error("FAIL  NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env.local.");
+  process.exit(1);
+}
+
+/** The test accounts. Emails use example.com, so no real inbox receives mail. */
+const TEST_ACCOUNTS = [
+  { role: "customer", email: "test.customer@example.com", fullName: "Test Customer", passwordVar: "TEST_CUSTOMER_PASSWORD", areaName: "Pulo" },
+  { role: "technician", email: "test.technician@example.com", fullName: "Test Technician", passwordVar: "TEST_TECHNICIAN_PASSWORD" },
+  { role: "coordinator", email: "test.coordinator@example.com", fullName: "Test Coordinator", passwordVar: "TEST_COORDINATOR_PASSWORD" },
+  { role: "admin", email: "test.admin@example.com", fullName: "Test Admin", passwordVar: "TEST_ADMIN_PASSWORD" },
+];
+
+const MIN_PASSWORD_LENGTH = 12;
+
+const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+let failures = 0;
+const generated = [];
+
+/** Finds an auth user by email. listUsers is paged; a test project has few users. */
+async function findUserByEmail(email) {
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(`list users: ${error.message}`);
+    const match = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (match) return match;
+    if (data.users.length < 200) return null;
+  }
+  return null;
+}
+
+async function areaIdByName(name) {
+  const { data, error } = await admin.from("service_areas").select("id").eq("name", name).eq("city", "Cabuyao").maybeSingle();
+  if (error) throw new Error(`find barangay ${name}: ${error.message}`);
+  return data?.id ?? null;
+}
+
+async function seedAccount(account) {
+  const envPassword = process.env[account.passwordVar] || "";
+  if (envPassword && envPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`${account.passwordVar} must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+  }
+
+  let user = await findUserByEmail(account.email);
+  let action;
+  if (!user) {
+    const password = envPassword || randomBytes(18).toString("base64url");
+    const { data, error } = await admin.auth.admin.createUser({
+      email: account.email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: account.fullName },
+    });
+    if (error) throw new Error(`create: ${error.message}`);
+    user = data.user;
+    action = "created";
+    if (!envPassword) generated.push({ email: account.email, password });
+  } else {
+    action = "exists";
+    if (envPassword) {
+      const { error } = await admin.auth.admin.updateUserById(user.id, { password: envPassword });
+      if (error) throw new Error(`update password: ${error.message}`);
+      action = "exists, password updated from .env.local";
+    }
+  }
+
+  // The sign-up trigger (0001) gives every new account the Customer role; set the real one.
+  const role = await admin.from("user_roles").update({ role: account.role }).eq("user_id", user.id).select("role");
+  if (role.error) throw new Error(`set role: ${role.error.message}`);
+  if (role.data.length !== 1) throw new Error("set role: no user_roles row (is migration 0001 applied?)");
+
+  const profile = { full_name: account.fullName, is_active: true };
+  let areaNote = "";
+  if (account.areaName) {
+    const areaId = await areaIdByName(account.areaName);
+    if (areaId) profile.area_id = areaId;
+    else areaNote = ` (barangay ${account.areaName} not found: run supabase/seed.sql, then this script again)`;
+  }
+  const prof = await admin.from("profiles").update(profile).eq("id", user.id).select("id");
+  if (prof.error) throw new Error(`update profile: ${prof.error.message}`);
+  if (prof.data.length !== 1) throw new Error("update profile: no profiles row (is migration 0001 applied?)");
+
+  console.log(`OK    ${account.role.padEnd(11)} ${account.email}  ${action}${areaNote}`);
+}
+
+for (const account of TEST_ACCOUNTS) {
+  try {
+    await seedAccount(account);
+  } catch (error) {
+    failures++;
+    console.log(`FAIL  ${account.role.padEnd(11)} ${account.email}  ${error.message}`);
+  }
+}
+
+if (generated.length) {
+  console.log("\nGenerated passwords (shown once). Share them only in the team's private channel;");
+  console.log("never commit them. To choose your own, set TEST_<ROLE>_PASSWORD in .env.local and run again.");
+  for (const { email, password } of generated) console.log(`  ${email}  ${password}`);
+}
+
+console.log(failures ? `\n${failures} account(s) failed.` : "\nAll test accounts are ready.");
+process.exit(failures ? 1 : 0);

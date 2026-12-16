@@ -13,6 +13,10 @@ export type ConfirmResult =
  * then this confirms against sample data and saves nothing.
  */
 export async function confirmBooking(request: BookingRequest): Promise<ConfirmResult> {
+  // A Server Action can be called with any payload, so check the shape before reading fields (SEC-05).
+  if (!request || typeof request !== "object") {
+    return { status: "invalid", errors: { tier: "Something went wrong. Please start your booking again." } };
+  }
   // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
   const customer = mockUserByRole.customer;
   const result = checkBooking(customer.id, {

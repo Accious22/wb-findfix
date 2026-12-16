@@ -7,10 +7,13 @@ import { TIER_LABEL } from "@/lib/catalog-data";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { BookingStatusBadge } from "../booking-status-badge";
 
 // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
 const customerId = mockUserByRole.customer.id;
 
+// Pre-renders the sample customer's bookings. Remove once FF-13 sessions are wired into pages,
+// because each customer's job list then depends on who is signed in.
 export function generateStaticParams() {
   return getCustomerBookings(customerId).map((booking) => ({ jobId: booking.id }));
 }
@@ -28,7 +31,10 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
 
   return (
     <>
-      <Link href="/customer/jobs" className="self-start text-sm text-blue-600 hover:underline dark:text-blue-400">
+      <Link
+        href="/customer/jobs"
+        className="-ml-2 inline-flex min-h-11 items-center self-start rounded-lg px-2 text-sm text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-400"
+      >
         ← My jobs
       </Link>
 
@@ -37,7 +43,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
           <p className="text-sm text-gray-500 dark:text-gray-400">Ticket {booking.ticket}</p>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{booking.serviceName}</h1>
-            <StatusBadge status={booking.status} />
+            <BookingStatusBadge status={booking.status} />
           </div>
         </div>
         <SampleDataNotice className="self-start sm:self-auto" />
