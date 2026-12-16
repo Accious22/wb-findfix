@@ -236,8 +236,8 @@ export const mockJobs = [
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
   // Upcoming bookings for the sample customer, so cancel and reschedule (FF-41) always have one
   // inside and one outside the 24-hour fee window. Their dates follow today's date.
-  { id: "job-7", ticket: "FIX-2026-000007", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-aircon-basic", technician_id: "user-tech-ramon", status: "assigned", ...soonSlot(), price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bedroom aircon smells musty.", created_at: "2026-12-10T02:00:00Z" },
-  { id: "job-8", ticket: "FIX-2026-000008", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-basic", technician_id: null, status: "awaiting_assignment", scheduled_date: manilaDatePlus(5), slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bathroom faucet will not shut off fully.", created_at: "2026-12-12T06:30:00Z" },
+  { id: "job-8", ticket: "FIX-2026-000008", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-aircon-basic", technician_id: "user-tech-ramon", status: "assigned", ...soonSlot(), price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bedroom aircon smells musty.", created_at: "2026-12-10T02:00:00Z" },
+  { id: "job-9", ticket: "FIX-2026-000009", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-basic", technician_id: null, status: "awaiting_assignment", scheduled_date: manilaDatePlus(5), slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Bathroom faucet will not shut off fully.", created_at: "2026-12-12T06:30:00Z" },
 ] satisfies Job[];
 
 /** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
@@ -267,9 +267,9 @@ export const mockJobStatusHistory = [
   { job_id: "job-6", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-04T11:40:00Z" },
   { job_id: "job-6", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T07:20:00Z" },
   { job_id: "job-6", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-05T08:30:00Z" },
-  { job_id: "job-7", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-10T02:00:00Z" },
-  { job_id: "job-7", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-10T02:00:05Z" },
-  { job_id: "job-7", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T02:40:00Z" },
-  { job_id: "job-8", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-12T06:30:00Z" },
-  { job_id: "job-8", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-12T06:30:05Z" },
+  { job_id: "job-8", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-10T02:00:00Z" },
+  { job_id: "job-8", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-10T02:00:05Z" },
+  { job_id: "job-8", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T02:40:00Z" },
+  { job_id: "job-9", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-12T06:30:00Z" },
+  { job_id: "job-9", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-12T06:30:05Z" },
 ] satisfies JobStatusHistory[];

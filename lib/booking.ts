@@ -53,7 +53,14 @@ export function bookableDates(now: Date = new Date()): string[] {
  * Technicians who could take this job at this slot (REQ-BKG-01, BR-06 hard filters): Active,
  * skilled in the service's category, serving the barangay, and not booked in an overlapping slot.
  */
-export function availableTechnicians(serviceId: Id, areaId: Id, date: string, slotStart: string): Id[] {
+export function availableTechnicians(
+  serviceId: Id,
+  areaId: Id,
+  date: string,
+  slotStart: string,
+  /** A job being rescheduled, so it does not block its own technician. */
+  ignoreJobId?: Id,
+): Id[] {
   const categoryId = mockServices.find((s) => s.id === serviceId)?.category_id;
   const slot = BOOKING_SLOTS.find((s) => s.start === slotStart);
   if (!categoryId || !slot) return [];
@@ -65,6 +72,7 @@ export function availableTechnicians(serviceId: Id, areaId: Id, date: string, sl
       (tech) =>
         !mockJobs.some(
           (job) =>
+            job.id !== ignoreJobId &&
             job.technician_id === tech.profile_id &&
             BUSY_STATUSES.includes(job.status) &&
             job.scheduled_date === date &&

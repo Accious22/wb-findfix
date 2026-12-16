@@ -94,7 +94,7 @@ export function rescheduleSlots(job: Job, now: Date = new Date()): RescheduleSlo
   if (!serviceId || !areaId) return [];
   return bookableDates(now).flatMap((date) =>
     BOOKING_SLOTS.filter((slot) => !(date === job.scheduled_date && slot.start === job.slot_start)).flatMap((slot) => {
-      const free = availableTechnicians(serviceId, areaId, date, slot.start);
+      const free = availableTechnicians(serviceId, areaId, date, slot.start, job.id);
       if (free.length === 0) return [];
       return [
         {
