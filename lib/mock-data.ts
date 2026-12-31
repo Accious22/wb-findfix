@@ -17,6 +17,10 @@ import type {
   ServiceArea,
   ServiceCategory,
   ServiceTier,
+  Subscription,
+  SubscriptionInvoice,
+  SubscriptionPlan,
+  SubscriptionVisit,
   Technician,
   TechnicianServiceArea,
   TechnicianSkill,
@@ -148,6 +152,34 @@ export const mockTiers = [
   { id: "tier-computer-basic", service_id: "svc-computer-diagnosis", level: "basic", price: 400, inclusions: ["Diagnosis", "Software cleanup"], exclusions: ["Data recovery", "Parts"], warranty_days: 7 },
   { id: "tier-computer-standard", service_id: "svc-computer-diagnosis", level: "standard", price: 900, inclusions: ["Diagnosis", "OS reinstall with driver setup"], exclusions: ["Data recovery", "Parts"], warranty_days: 14 },
 ] satisfies ServiceTier[];
+
+// ---------------------------------------------------------------- Subscriptions (FF-69)
+
+export const mockSubscriptionPlans = [
+  { id: "plan-aircon-quarterly", name: "Quarterly Aircon Care", description: "A chemical wash and drain flush every three months, so units stay cold and use less power.", service_tier_id: "tier-aircon-standard", price: 1350, visit_interval_days: 90, commission_rate: 0.12, is_active: true },
+  { id: "plan-it-monthly", name: "Monthly Office IT Check", description: "A monthly check and cleanup of an office computer before small problems stop work.", service_tier_id: "tier-computer-basic", price: 350, visit_interval_days: 30, commission_rate: 0.12, is_active: true },
+  { id: "plan-plumbing-quarterly", name: "Quarterly Plumbing Check", description: "Up to three fixtures checked and repaired every three months.", service_tier_id: "tier-plumbing-standard", price: 1050, visit_interval_days: 90, commission_rate: 0.12, is_active: true },
+  { id: "plan-electrical-retired", name: "Yearly Electrical Check", description: "No longer offered.", service_tier_id: "tier-electrical-standard", price: 1000, visit_interval_days: 365, commission_rate: 0.15, is_active: false },
+] satisfies SubscriptionPlan[];
+
+/** Carlo (landlord) has one plan in good standing and one with an overdue invoice. */
+export const mockSubscriptions = [
+  { id: "sub-1", plan_id: "plan-aircon-quarterly", property_id: "prop-carlo-unit-1", status: "active", started_on: "2026-12-15", next_visit_on: "2027-01-12", created_at: "2026-12-15T02:00:00Z" },
+  { id: "sub-2", plan_id: "plan-it-monthly", property_id: "prop-carlo-unit-2", status: "active", started_on: "2026-11-10", next_visit_on: "2027-01-08", created_at: "2026-11-10T05:20:00Z" },
+] satisfies Subscription[];
+
+export const mockSubscriptionVisits = [
+  { id: "visit-1", subscription_id: "sub-1", due_date: "2027-01-12", job_id: null, status: "scheduled", created_at: "2026-12-15T02:00:00Z" },
+  { id: "visit-2", subscription_id: "sub-1", due_date: "2027-04-12", job_id: null, status: "scheduled", created_at: "2026-12-15T02:00:00Z" },
+  { id: "visit-3", subscription_id: "sub-2", due_date: "2026-12-09", job_id: null, status: "skipped", created_at: "2026-11-10T05:20:00Z" },
+  { id: "visit-4", subscription_id: "sub-2", due_date: "2027-01-08", job_id: null, status: "scheduled", created_at: "2026-11-10T05:20:00Z" },
+] satisfies SubscriptionVisit[];
+
+export const mockSubscriptionInvoices = [
+  { id: "inv-1", subscription_id: "sub-1", period_start: "2026-12-15", period_end: "2027-03-14", amount: 1350, due_date: "2026-12-22", status: "paid", tagged_by: "user-coordinator-mia", tagged_at: "2026-12-18T03:00:00Z" },
+  { id: "inv-2", subscription_id: "sub-2", period_start: "2026-11-10", period_end: "2026-12-09", amount: 350, due_date: "2026-11-17", status: "overdue", tagged_by: "user-coordinator-mia", tagged_at: "2026-11-19T01:00:00Z" },
+  { id: "inv-3", subscription_id: "sub-2", period_start: "2026-12-10", period_end: "2027-01-08", amount: 350, due_date: "2026-12-17", status: "unpaid", tagged_by: null, tagged_at: null },
+] satisfies SubscriptionInvoice[];
 
 // ---------------------------------------------------------------- Technicians
 
