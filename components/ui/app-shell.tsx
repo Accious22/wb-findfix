@@ -29,8 +29,8 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
   const isCurrent = (href: string) => pathname === href || (href !== homeHref && pathname.startsWith(`${href}/`));
 
   return (
-    <div className="flex min-h-full flex-1 flex-col gap-2.5 bg-slate-200 p-2.5 pb-24 sm:gap-3 sm:p-3 md:pb-3 dark:bg-gray-900">
-      <header className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 dark:bg-gray-950">
+    <div className="flex min-h-full flex-1 flex-col gap-2.5 bg-slate-200 p-2.5 pb-24 sm:gap-3 sm:p-3 md:pb-3 dark:bg-gray-900 print:bg-white print:p-0">
+      <header className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 dark:bg-gray-950 print:hidden">
         <Link
           href={nav[0]?.href ?? "/"}
           aria-label="FindFIX home"
@@ -60,13 +60,13 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col rounded-2xl bg-white p-4 sm:p-6 dark:bg-gray-950">
+      <main className="flex flex-1 flex-col rounded-2xl bg-white p-4 sm:p-6 dark:bg-gray-950 print:p-0">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">{children}</div>
       </main>
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-2.5 bottom-2.5 z-40 flex items-center justify-around rounded-2xl bg-white p-1.5 shadow-lg md:hidden dark:bg-gray-950"
+        className="fixed inset-x-2.5 bottom-2.5 z-40 flex items-center justify-around rounded-2xl bg-white p-1.5 shadow-lg md:hidden dark:bg-gray-950 print:hidden"
       >
         {nav.map((item) => (
           <NavLink key={item.href} item={item} current={isCurrent(item.href)} compact />

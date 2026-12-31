@@ -65,3 +65,20 @@ export interface JobStatusHistory {
   note: string | null;
   created_at: Timestamp;
 }
+
+/** change_order_status enum (ERD v1). */
+export type ChangeOrderStatus = "pending" | "approved" | "rejected";
+
+/** change_orders: an extra charge the technician proposes and the customer decides (REQ-CUS-06, BR-01). */
+export interface ChangeOrder {
+  id: Id;
+  job_id: Id;
+  proposed_by: Id;
+  reason: string;
+  amount: Peso;
+  /** Object path in a private bucket, or null when the technician added no photo. */
+  photo_path: string | null;
+  status: ChangeOrderStatus;
+  decided_at: Timestamp | null;
+  created_at: Timestamp;
+}
