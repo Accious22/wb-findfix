@@ -3,10 +3,10 @@ import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/types";
 import {
   DASHBOARD_BY_ROLE,
+  destinationAfterLogin,
   isSignedInPath,
   isSignedOutPath,
   roleForPath,
-  safeNextPath,
 } from "@/lib/roles";
 
 /**
@@ -71,11 +71,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (signedOutPage) {
-    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
-    const nextRole = next ? roleForPath(next.split("?")[0]) : null;
-    // Honour ?next= only when this user may open it.
-    const allowed = next && (nextRole === null || nextRole === role);
-    return redirectTo(allowed ? next : DASHBOARD_BY_ROLE[role]);
+    return redirectTo(destinationAfterLogin(role, request.nextUrl.searchParams.get("next")));
   }
 
   if (moduleRole && moduleRole !== role) return redirectTo(DASHBOARD_BY_ROLE[role]);

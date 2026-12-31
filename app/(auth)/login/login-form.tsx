@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useActionState, useState, type FormEvent } from "react";
 import { Button, Input, useToast } from "@/components/ui";
 import { hasErrors, readLoginForm, validateLogin, type FieldErrors, type LoginField } from "@/lib/auth-validation";
 import { login, type LoginState } from "../actions";
@@ -11,10 +12,17 @@ const initialState: LoginState = { status: "idle", errors: {}, values: { email: 
 
 const messages: Partial<Record<LoginState["status"], string>> = {
   "wrong-credentials": "That email and password don't match. Check them and try again.",
+  deactivated: "This account has been deactivated. Contact the Admin if you think this is a mistake.",
   unconfirmed: "Check your email to confirm your account.",
   locked: "Too many sign-in attempts. Your account is locked for a few minutes; try again later.",
   unavailable: "We couldn't sign you in right now. Please try again in a moment.",
 };
+
+/** Sends the ?next= page set by proxy.ts to the login action, which checks it. */
+function NextField() {
+  const next = useSearchParams().get("next");
+  return next ? <input type="hidden" name="next" value={next} /> : null;
+}
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
@@ -44,6 +52,10 @@ export function LoginForm() {
 
       <form action={formAction} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {message && <FormAlert>{message}</FormAlert>}
+        {/* Reads the URL, so only this field waits for the request; the form itself stays static. */}
+        <Suspense fallback={null}>
+          <NextField />
+        </Suspense>
         <Input
           name="email"
           type="email"
@@ -68,7 +80,7 @@ export function LoginForm() {
           onClick={() =>
             toast({ title: "Password reset is coming soon", description: "For now, ask the Admin to reset it.", tone: "info" })
           }
-          className="self-start text-sm text-blue-600 hover:underline dark:text-blue-400"
+          className="flex min-h-11 items-center self-start text-sm text-blue-600 hover:underline dark:text-blue-400"
         >
           Forgot password?
         </button>

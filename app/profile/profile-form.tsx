@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { updateProfile, type ProfileFormState } from "./actions";
 
 type Area = { id: string; name: string; city: string };
@@ -24,7 +24,7 @@ export function ProfileForm({
   areas: Area[];
 }) {
   const [state, formAction, pending] = useActionState(updateProfile, initialState);
-  const [selectedArea, setSelectedArea] = useState(areaId ?? "");
+  const savedArea = state.values?.area_id ?? areaId ?? "";
   const errors = state.fieldErrors ?? {};
   const hasAreas = areas.length > 0;
 
@@ -98,8 +98,10 @@ export function ProfileForm({
         <select
           id="area_id"
           name="area_id"
-          value={selectedArea}
-          onChange={(event) => setSelectedArea(event.target.value)}
+          // React resets the form after each submit, and a select falls back to the option it was
+          // mounted with. The key remounts it so that option is the one just submitted.
+          key={savedArea}
+          defaultValue={savedArea}
           disabled={!hasAreas}
           aria-invalid={Boolean(errors.area_id)}
           aria-describedby={errors.area_id ? "area-error" : "area-hint"}

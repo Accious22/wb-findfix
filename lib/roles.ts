@@ -33,6 +33,19 @@ export function roleForPath(pathname: string): Role | null {
 export const isSignedInPath = (pathname: string) => SIGNED_IN_PATHS.some((p) => matches(pathname, p));
 export const isSignedOutPath = (pathname: string) => SIGNED_OUT_PATHS.some((p) => matches(pathname, p));
 
+/**
+ * Where a user goes after signing in: their ?next= page when their role may open it,
+ * otherwise their own dashboard.
+ */
+export function destinationAfterLogin(role: Role, next: string | null | undefined): string {
+  const path = safeNextPath(next);
+  if (!path) return DASHBOARD_BY_ROLE[role];
+  const pathname = path.split(/[?#]/)[0];
+  const owner = roleForPath(pathname);
+  const allowed = !isSignedOutPath(pathname) && (owner === null || owner === role);
+  return allowed ? path : DASHBOARD_BY_ROLE[role];
+}
+
 const LOCAL_ORIGIN = "http://local.invalid";
 
 /**

@@ -7,9 +7,11 @@ import { createClient } from "@/lib/supabase-server";
 export async function signOut(): Promise<void> {
   try {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    // When Supabase can't revoke the session it also keeps the cookies, so clear this device's session.
+    if (error) await supabase.auth.signOut({ scope: "local" });
   } catch {
-    // Even if Supabase can't be reached, send the user to login; the session cookie is cleared there on next sign-in.
+    // Still send the user to login.
   }
   redirect("/login");
 }

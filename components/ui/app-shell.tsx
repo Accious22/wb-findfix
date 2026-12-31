@@ -52,7 +52,7 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
           <form action={signOut}>
             <button
               type="submit"
-              className="h-9 rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900"
+              className="h-11 rounded-lg px-3 whitespace-nowrap text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900"
             >
               Sign out
             </button>
@@ -78,7 +78,7 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
 
 function NavLink({ item, current, compact = false }: { item: NavItem; current: boolean; compact?: boolean }) {
   const base = cn(
-    "flex items-center justify-center rounded-full px-4 text-sm font-medium transition-colors",
+    "flex items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors",
     compact ? "h-11 flex-1 flex-col gap-0 px-2" : "h-9",
   );
 

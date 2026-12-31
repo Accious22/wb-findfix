@@ -80,7 +80,16 @@ export async function generateContent(
     throw new AiError("provider_error", `The AI provider returned HTTP ${response.status}.`, response.status);
   }
 
-  const data = (await response.json()) as GeminiResponse;
+  let data: GeminiResponse;
+  try {
+    // The time limit also covers reading the body, so this can time out too.
+    data = (await response.json()) as GeminiResponse;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      throw new AiError("timeout", "The AI provider did not respond in time.");
+    }
+    throw new AiError("provider_error", "The AI provider returned an unreadable response.");
+  }
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
   if (!text) throw new AiError("empty_response", "The AI provider returned no text.");
 

@@ -12,11 +12,11 @@ import {
   type LoginField,
   type RegisterField,
 } from "@/lib/auth-validation";
-import { DASHBOARD_BY_ROLE } from "@/lib/auth";
+import { destinationAfterLogin } from "@/lib/roles";
 import { createClient } from "@/lib/supabase-server";
 import type { Role } from "@/types";
 
-export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered";
+export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "deactivated" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered";
 
 export type LoginState = {
   status: FormStatus;
@@ -46,20 +46,26 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   if (hasErrors(errors)) return { status: "invalid", errors, values };
 
   let error: AuthErrorLike | null;
-  let destination = "/";
+  let destination = "/login";
   try {
     const supabase = await createClient();
     const result = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
     error = result.error;
     if (!error && result.data.user) {
-      // REQ-AUTH-02: send each role to its own dashboard. RLS lets a user read only their own role.
-      const { data: roleRow } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", result.data.user.id)
-        .maybeSingle();
-      const role = roleRow?.role as Role | undefined;
-      if (role && role in DASHBOARD_BY_ROLE) destination = DASHBOARD_BY_ROLE[role];
+      const userId = result.data.user.id;
+      // RLS lets a user read their own profile and role.
+      const [{ data: profile }, { data: roleRow }] = await Promise.all([
+        supabase.from("profiles").select("is_active").eq("id", userId).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
+      ]);
+      if (!profile?.is_active || !roleRow) {
+        // REQ-ADM-01: a deactivated account cannot log in. proxy.ts does not run on the redirect
+        // below, so the session has to be dropped here.
+        await supabase.auth.signOut({ scope: "local" });
+        return { status: profile && !profile.is_active ? "deactivated" : "unavailable", errors: {}, values };
+      }
+      // REQ-AUTH-02: back to the page they asked for, or their role's dashboard.
+      destination = destinationAfterLogin(roleRow.role as Role, String(formData.get("next") ?? ""));
     }
   } catch {
     return { status: "unavailable", errors: {}, values };
@@ -76,7 +82,6 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     return { status: "unavailable", errors: {}, values };
   }
 
-  // Blocking another role's pages (route guards) comes with FF-13.
   redirect(destination);
 }
 
