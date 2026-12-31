@@ -65,14 +65,18 @@ export function SubscriptionList({ subscriptions }: { subscriptions: Subscriptio
   function confirm({ subscription, change }: Pending) {
     setError("");
     startTransition(async () => {
-      const result = await changeSubscription(subscription.id, change, subscription.status);
-      if (result.status === "error") {
-        setError(result.message);
-        return;
+      try {
+        const result = await changeSubscription(subscription.id, change, subscription.status);
+        if (result.status === "error") {
+          setError(result.message);
+          return;
+        }
+        setItems((current) => current.map((s) => (s.id === subscription.id ? { ...s, status: result.newStatus } : s)));
+        setAsking(null);
+        toast({ title: CHANGE[change].done, description: `${subscription.planName}, ${subscription.propertyLabel}`, tone: "success" });
+      } catch {
+        setError("We couldn't save that change. Check your connection and try again.");
       }
-      setItems((current) => current.map((s) => (s.id === subscription.id ? { ...s, status: result.newStatus } : s)));
-      setAsking(null);
-      toast({ title: CHANGE[change].done, description: `${subscription.planName}, ${subscription.propertyLabel}`, tone: "success" });
     });
   }
 

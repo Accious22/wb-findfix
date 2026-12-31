@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { buttonClasses, SampleDataNotice } from "@/components/ui";
+import { manilaToday } from "@/lib/dates";
 import { currentSubscriberId, getSubscriptions } from "@/lib/subscriptions";
 import { SubscriptionList } from "./subscription-list";
 
 export const metadata: Metadata = { title: "Maintenance plans" };
 
 export default function SubscriptionsPage() {
-  const subscriptions = getSubscriptions(currentSubscriberId());
-
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -26,7 +27,15 @@ export default function SubscriptionsPage() {
           </Link>
         </div>
       </div>
-      <SubscriptionList subscriptions={subscriptions} />
+      {/* Which visits are still to come depends on today, so this part renders per request. */}
+      <Suspense fallback={<p className="text-sm text-gray-500 dark:text-gray-400">Loading…</p>}>
+        <CurrentSubscriptions />
+      </Suspense>
     </>
   );
+}
+
+async function CurrentSubscriptions() {
+  await connection();
+  return <SubscriptionList subscriptions={getSubscriptions(currentSubscriberId(), manilaToday())} />;
 }

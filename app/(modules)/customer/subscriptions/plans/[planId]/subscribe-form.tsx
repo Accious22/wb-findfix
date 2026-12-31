@@ -32,9 +32,13 @@ export function SubscribeForm({ plan, properties, minDate, maxDate }: Props) {
   function submit() {
     setErrors({});
     startTransition(async () => {
-      const result = await subscribe(plan.id, chosen, firstVisit);
-      if (result.status === "done") setOutcome(result.outcome);
-      else setErrors(result.errors);
+      try {
+        const result = await subscribe(plan.id, chosen, firstVisit);
+        if (result.status === "done") setOutcome(result.outcome);
+        else setErrors(result.errors);
+      } catch {
+        setErrors({ form: "We couldn't send your subscription. Check your connection and try again." });
+      }
     });
   }
 
