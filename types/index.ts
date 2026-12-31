@@ -8,3 +8,4 @@ export * from "./user";
 export * from "./catalog";
 export * from "./technician";
 export * from "./job";
+export * from "./system";
