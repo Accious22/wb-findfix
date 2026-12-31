@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
 import { TIER_LABEL } from "@/lib/catalog-data";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { WarrantySection } from "./warranty-section";
 import { BookingStatusBadge } from "../booking-status-badge";
 
 // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
@@ -102,6 +103,10 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
           )}
         </Card>
       </div>
+
+      <Suspense fallback={null}>
+        <WarrantySection booking={booking} />
+      </Suspense>
     </>
   );
 }
