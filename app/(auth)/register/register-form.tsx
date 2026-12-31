@@ -79,7 +79,7 @@ export function RegisterForm() {
             <label
               key={type.value}
               className={cn(
-                "flex h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600",
+                "flex h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600",
                 accountType === type.value
                   ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
                   : "border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-900",
@@ -89,7 +89,9 @@ export function RegisterForm() {
                 type="radio"
                 name="accountType"
                 value={type.value}
-                checked={accountType === type.value}
+                // Not "checked": React resets the form after each submit, which would put a controlled
+                // radio back on Customer while Technician still looks selected.
+                defaultChecked={state.values.accountType === type.value}
                 onChange={() => setAccountType(type.value)}
                 className="sr-only"
               />

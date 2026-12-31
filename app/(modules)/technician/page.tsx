@@ -15,10 +15,15 @@ export default function TechnicianHome() {
     <>
       <DashboardHeader title={`Hi, ${user.full_name.split(" ")[0]}`} subtitle="Your schedule, offers, and earnings." />
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard label="Upcoming jobs" value={stats.upcoming} />
         <StatCard label="Completed" value={stats.completed} />
-        <StatCard label="Earned" value={formatCurrency(stats.earned)} hint="After commission" />
+        <StatCard
+          label="Earned"
+          value={formatCurrency(stats.earned)}
+          hint="After commission"
+          className="col-span-2 sm:col-span-1"
+        />
       </div>
 
       <section className="flex flex-col gap-3">

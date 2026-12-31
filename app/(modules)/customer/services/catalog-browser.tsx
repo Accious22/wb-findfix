@@ -45,7 +45,7 @@ export function CatalogBrowser({ categories }: { categories: CatalogCategory[] }
             aria-pressed={categoryId === category.id}
             onClick={() => setCategoryId(category.id)}
             className={cn(
-              "h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+              "h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
               categoryId === category.id
                 ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
                 : "border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-900",

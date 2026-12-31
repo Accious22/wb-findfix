@@ -23,7 +23,8 @@ export type RegisterInput = {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Philippine mobile numbers: 09XXXXXXXXX or +639XXXXXXXXX (spaces and dashes allowed).
 const PH_MOBILE_PATTERN = /^(?:\+63|0)9\d{9}$/;
-const NAME_PATTERN = /^[\p{L}][\p{L} .'-]*$/u;
+// Phone keyboards type a curly apostrophe (’), as in D’Angelo.
+const NAME_PATTERN = /^[\p{L}][\p{L}\p{M} .'’-]*$/u;
 
 export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;

@@ -20,8 +20,8 @@ export function Card({ title, description, action, footer, className, children, 
       {...props}
     >
       {hasHeader && (
-        <header className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
-          <div className="flex min-w-0 flex-col gap-1">
+        <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 sm:px-5 sm:pt-5">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
             {title && <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h3>}
             {description && <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>}
           </div>
