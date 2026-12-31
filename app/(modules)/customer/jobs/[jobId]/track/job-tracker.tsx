@@ -7,6 +7,7 @@ import type { ArrivalWindow, JobTracker as JobTrackerData, TrackerStep } from "@
 import { createClient } from "@/lib/supabase";
 import { formatCalendarDay, formatManilaDateTime, formatManilaTime } from "@/lib/utils";
 import type { JobStatus } from "@/types";
+import { BookingStatusBadge } from "../../booking-status-badge";
 
 /** Polling interval when Realtime is not connected (REQ-NTF-03 fallback). */
 const POLL_MS = 15_000;
@@ -126,7 +127,7 @@ export function JobTracker({ initial, allowSimulation }: { initial: JobTrackerDa
     <>
       <Link
         href={`/customer/jobs/${tracker.jobId}`}
-        className="self-start text-sm text-blue-600 hover:underline dark:text-blue-400"
+        className="-ml-2 inline-flex min-h-11 items-center self-start rounded-lg px-2 text-sm text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-400"
       >
         ← Booking details
       </Link>
@@ -136,7 +137,7 @@ export function JobTracker({ initial, allowSimulation }: { initial: JobTrackerDa
           <p className="text-sm text-gray-500 dark:text-gray-400">Ticket {tracker.ticket}</p>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">Track: {tracker.serviceName}</h1>
-            <StatusBadge status={tracker.status} />
+            <BookingStatusBadge status={tracker.status} />
           </div>
         </div>
         <LiveIndicator connection={connection} updatedAt={updatedAt} />
@@ -284,7 +285,7 @@ function ArrivalText({ arrival }: { arrival: ArrivalWindow }) {
           {arrival.end})
         </>
       ) : (
-        <>On site (window {arrival.start}–{arrival.end})</>
+        <>Arrived (window {arrival.start}–{arrival.end})</>
       );
     case "none":
       return <>No visit, the booking was cancelled</>;
