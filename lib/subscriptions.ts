@@ -116,8 +116,11 @@ function ownedProperties(customerId: Id): Property[] {
 
 const STATUS_ORDER: Record<SubscriptionStatus, number> = { active: 0, paused: 1, cancelled: 2 };
 
-/** The customer's subscriptions: active, then paused, then cancelled. */
-export function getSubscriptions(customerId: Id): SubscriptionDetail[] {
+/**
+ * The customer's subscriptions: active, then paused, then cancelled. Pass today to leave out visits
+ * whose date has passed.
+ */
+export function getSubscriptions(customerId: Id, today: DateOnly = ""): SubscriptionDetail[] {
   const properties = ownedProperties(customerId);
   return mockSubscriptions
     .flatMap((subscription: Subscription) => {
@@ -134,7 +137,7 @@ export function getSubscriptions(customerId: Id): SubscriptionDetail[] {
           propertyLabel: property.label,
           address: fullAddress(property),
           upcomingVisits: mockSubscriptionVisits
-            .filter((v) => v.subscription_id === subscription.id && v.status !== "skipped")
+            .filter((v) => v.subscription_id === subscription.id && v.status !== "skipped" && v.due_date >= today)
             .sort((a, b) => a.due_date.localeCompare(b.due_date)),
           invoices: mockSubscriptionInvoices
             .filter((i) => i.subscription_id === subscription.id)
