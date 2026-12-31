@@ -15,6 +15,8 @@ export type AppShellProps = {
   user: ReactNode;
   /** Optional action at the top right, for example a "New booking" button. */
   action?: ReactNode;
+  /** The notification bell, shown before the user (FF-42). */
+  notifications?: ReactNode;
   children: ReactNode;
 };
 
@@ -22,7 +24,7 @@ export type AppShellProps = {
  * Page frame for every role module (FF-10, FF-05 wireframes): a top bar with the logo and title,
  * navigation in the top bar on desktop and as a bottom bar on phones.
  */
-export function AppShell({ title, nav, user, action, children }: AppShellProps) {
+export function AppShell({ title, nav, user, action, notifications, children }: AppShellProps) {
   const pathname = usePathname();
   // The first item is the module home, so it matches only exactly; others also match their subpages.
   const homeHref = nav[0]?.href;
@@ -30,7 +32,7 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
 
   return (
     <div className="flex min-h-full flex-1 flex-col gap-2.5 bg-slate-200 p-2.5 pb-24 sm:gap-3 sm:p-3 md:pb-3 dark:bg-gray-900">
-      <header className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 dark:bg-gray-950">
+      <header className="relative flex items-center gap-2 rounded-2xl bg-white px-4 py-3 sm:gap-3 dark:bg-gray-950">
         <Link
           href={nav[0]?.href ?? "/"}
           aria-label="FindFIX home"
@@ -38,7 +40,7 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
         >
           FF
         </Link>
-        <p className="min-w-0 truncate text-lg font-semibold">{title}</p>
+        <p className="min-w-0 truncate font-semibold sm:text-lg">{title}</p>
 
         <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
           {nav.map((item) => (
@@ -46,13 +48,14 @@ export function AppShell({ title, nav, user, action, children }: AppShellProps) 
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1 sm:gap-3">
           {action}
+          {notifications}
           {user}
           <form action={signOut}>
             <button
               type="submit"
-              className="h-9 rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900"
+              className="h-9 shrink-0 rounded-lg px-2 text-sm whitespace-nowrap sm:px-3 font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900"
             >
               Sign out
             </button>
