@@ -9,6 +9,7 @@
  */
 
 import type {
+  ChangeOrder,
   Customer,
   Job,
   JobStatusHistory,
@@ -191,6 +192,8 @@ export const mockJobs = [
   { id: "job-4", ticket: "FIX-2026-000004", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-computer-standard", technician_id: null, status: "escalated", scheduled_date: "2026-12-10", slot_start: "14:00", slot_end: "16:00", price_snapshot: 900, commission_rate_snapshot: 0.15, is_urgent: false, description: "Office laptop will not boot.", created_at: "2026-12-06T09:00:00Z" },
   { id: "job-5", ticket: "FIX-2026-000005", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-aircon-basic", technician_id: null, status: "requested", scheduled_date: "2026-12-12", slot_start: "08:00", slot_end: "10:00", price_snapshot: 800, commission_rate_snapshot: 0.15, is_urgent: false, description: null, created_at: "2026-12-07T00:30:00Z" },
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
+  // FF-50: work is paused until the sample customer decides on an extra charge.
+  { id: "job-50", ticket: "FIX-2026-000050", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-electrical-standard", technician_id: "user-tech-ramon", status: "pending_change_approval", scheduled_date: "2026-12-14", slot_start: "10:00", slot_end: "12:00", price_snapshot: 1100, commission_rate_snapshot: 0.18, is_urgent: false, description: "Two kitchen outlets stopped working.", created_at: "2026-12-12T01:00:00Z" },
 ] satisfies Job[];
 
 /** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
@@ -220,4 +223,21 @@ export const mockJobStatusHistory = [
   { job_id: "job-6", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-04T11:40:00Z" },
   { job_id: "job-6", from_status: "assigned", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T07:20:00Z" },
   { job_id: "job-6", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-05T08:30:00Z" },
+  { job_id: "job-50", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-12T01:00:00Z" },
+  { job_id: "job-50", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-12T01:00:05Z" },
+  { job_id: "job-50", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-12T01:25:00Z" },
+  { job_id: "job-50", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-14T01:35:00Z" },
+  { job_id: "job-50", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-14T02:00:00Z" },
+  { job_id: "job-50", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-14T02:05:00Z" },
+  { job_id: "job-50", from_status: "in_progress", to_status: "pending_change_approval", actor_id: "user-tech-ramon", note: "Extra charge proposed: replacement outlet covers.", created_at: "2026-12-14T02:15:00Z" },
+  { job_id: "job-50", from_status: "pending_change_approval", to_status: "in_progress", actor_id: "user-customer-ana", note: "Extra charge approved.", created_at: "2026-12-14T02:18:00Z" },
+  { job_id: "job-50", from_status: "in_progress", to_status: "pending_change_approval", actor_id: "user-tech-ramon", note: "Extra charge proposed: scorched outlet and wiring.", created_at: "2026-12-14T02:40:00Z" },
 ] satisfies JobStatusHistory[];
+
+// ---------------------------------------------------------------- Change orders
+
+/** Extra charges proposed by technicians (change_orders; FF-50). */
+export const mockChangeOrders = [
+  { id: "co-1", job_id: "job-50", proposed_by: "user-tech-ramon", reason: "Two outlet covers are cracked and need replacing. Parts are not included in the fixed price.", amount: 250, photo_path: null, status: "approved", decided_at: "2026-12-14T02:18:00Z", created_at: "2026-12-14T02:15:00Z" },
+  { id: "co-2", job_id: "job-50", proposed_by: "user-tech-ramon", reason: "The second outlet is scorched and its wiring is burnt. It needs a new outlet and about two meters of wire to be safe.", amount: 650, photo_path: "change-orders/job-50/outlet.jpg", status: "pending", decided_at: null, created_at: "2026-12-14T02:40:00Z" },
+] satisfies ChangeOrder[];

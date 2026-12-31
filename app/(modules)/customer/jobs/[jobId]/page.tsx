@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
 import { TIER_LABEL } from "@/lib/catalog-data";
+import { getJobChangeOrders } from "@/lib/change-orders";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDate, formatManilaDateTime } from "@/lib/utils";
 import { BookingStatusBadge } from "../booking-status-badge";
+import { ChangeOrdersCard } from "./change-orders-card";
 
 // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
 const customerId = mockUserByRole.customer.id;
@@ -28,6 +30,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
   // Another customer's job, or one that does not exist, shows the same 404 (REQ-CUS-04 privacy).
   const booking = getCustomerBooking(customerId, jobId);
   if (!booking) notFound();
+  const changeOrders = getJobChangeOrders(customerId, jobId);
 
   return (
     <>
@@ -48,6 +51,8 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
         </div>
         <SampleDataNotice className="self-start sm:self-auto" />
       </div>
+
+      {changeOrders && <ChangeOrdersCard changeOrders={changeOrders} />}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Booking">
@@ -92,7 +97,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
                   <div className="flex flex-col gap-0.5 text-sm">
                     <p className="font-medium">{jobStatusLabel[entry.to_status]}</p>
                     <p className="text-gray-500 dark:text-gray-400">
-                      {formatDateTime(entry.created_at)} · {entry.actorName}
+                      {formatManilaDateTime(entry.created_at)} · {entry.actorName}
                     </p>
                     {entry.note && <p className="text-gray-600 dark:text-gray-400">{entry.note}</p>}
                   </div>
