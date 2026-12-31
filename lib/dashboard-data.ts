@@ -115,7 +115,6 @@ export function getAdminDashboard() {
       users: mockUsers.length,
       categories: mockCategories.length,
       activeServices: mockServices.filter((s) => s.is_active).length,
-      jobs: mockJobs.length,
     },
   };
 }
