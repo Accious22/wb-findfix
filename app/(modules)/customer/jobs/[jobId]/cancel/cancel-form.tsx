@@ -29,16 +29,20 @@ export function CancelForm({ jobId, fee: initialFee, feeReason: initialReason, f
     setError("");
     const fullReason = [reason, details.trim()].filter(Boolean).join(": ");
     startTransition(async () => {
-      const result = await cancelBooking(jobId, fullReason, fee);
-      if (result.status === "done") {
-        setOutcome(result.outcome);
-        toast({ title: "Booking cancelled", tone: "success" });
-      } else if (result.status === "fee_changed") {
-        setFee(result.fee);
-        setFeeReason(result.fee > 0 ? "late" : "free");
-        setFeeMessage(result.message);
-      } else {
-        setError(result.message);
+      try {
+        const result = await cancelBooking(jobId, fullReason, fee);
+        if (result.status === "done") {
+          setOutcome(result.outcome);
+          toast({ title: "Booking cancelled", tone: "success" });
+        } else if (result.status === "fee_changed") {
+          setFee(result.fee);
+          setFeeReason(result.fee > 0 ? "late" : "free");
+          setFeeMessage(result.message);
+        } else {
+          setError(result.message);
+        }
+      } catch {
+        setError("We couldn't cancel your booking. Check your connection and try again.");
       }
     });
   }
@@ -57,7 +61,8 @@ export function CancelForm({ jobId, fee: initialFee, feeReason: initialReason, f
               aria-pressed={reason === r}
               onClick={() => setReason(reason === r ? "" : r)}
               className={cn(
-                "h-10 rounded-full border px-4 text-sm font-medium transition-colors",
+                "h-11 rounded-full border px-4 text-sm font-medium transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
                 reason === r
                   ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
                   : "border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-900",

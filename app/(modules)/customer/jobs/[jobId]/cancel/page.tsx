@@ -42,7 +42,10 @@ async function CancelScreen({ params }: { params: Promise<{ jobId: string }> }) 
 
   return (
     <>
-      <Link href={`/customer/jobs/${jobId}`} className="self-start text-sm text-blue-600 hover:underline dark:text-blue-400">
+      <Link
+        href={`/customer/jobs/${jobId}`}
+        className="-ml-2 inline-flex min-h-11 items-center self-start rounded-lg px-2 text-sm text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-400"
+      >
         ← Back to booking
       </Link>
       <BookingSummary booking={booking} />

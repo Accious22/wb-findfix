@@ -48,19 +48,23 @@ export function RescheduleForm({ jobId, hasTechnician, slots: initialSlots, fee:
     }
     setError("");
     startTransition(async () => {
-      const result = await rescheduleBooking(jobId, chosen.date, chosen.slotStart, fee);
-      if (result.status === "done") {
-        setOutcome(result.outcome);
-        toast({ title: "Booking rescheduled", tone: "success" });
-      } else if (result.status === "fee_changed") {
-        setFee(result.fee);
-        setFeeReason(result.fee > 0 ? "late" : "free");
-        setFeeMessage(result.message);
-      } else {
-        // The slot was taken meanwhile: drop it so it cannot be picked again.
-        setSlots((current) => current.filter((s) => s !== chosen));
-        setSlotStart("");
-        setError(result.message);
+      try {
+        const result = await rescheduleBooking(jobId, chosen.date, chosen.slotStart, fee);
+        if (result.status === "done") {
+          setOutcome(result.outcome);
+          toast({ title: "Booking rescheduled", tone: "success" });
+        } else if (result.status === "fee_changed") {
+          setFee(result.fee);
+          setFeeReason(result.fee > 0 ? "late" : "free");
+          setFeeMessage(result.message);
+        } else {
+          // The slot was taken meanwhile: drop it so it cannot be picked again.
+          setSlots((current) => current.filter((s) => s !== chosen));
+          setSlotStart("");
+          setError(result.message);
+        }
+      } catch {
+        setError("We couldn't reschedule your booking. Check your connection and try again.");
       }
     });
   }
@@ -139,7 +143,8 @@ export function RescheduleForm({ jobId, hasTechnician, slots: initialSlots, fee:
 
 function chip(selected: boolean): string {
   return cn(
-    "h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    "h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
     selected
       ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
       : "border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-900",
