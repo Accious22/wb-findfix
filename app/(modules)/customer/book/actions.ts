@@ -5,7 +5,7 @@ import { mockUserByRole } from "@/lib/mock-data";
 
 export type ConfirmResult =
   | { status: "invalid"; errors: Partial<Record<BookingField, string>> }
-  | { status: "confirmed"; price: number };
+  | { status: "confirmed"; price: number; isUrgent: boolean };
 
 /**
  * Checks the booking again on the server (SEC-05) and confirms the locked price (REQ-CUS-03).
@@ -28,8 +28,11 @@ export async function confirmBooking(request: BookingRequest): Promise<ConfirmRe
     date: String(request.date ?? ""),
     slotStart: String(request.slotStart ?? ""),
     notes: String(request.notes ?? ""),
+    safetyFlag: request.safetyFlag === true,
   });
   if (!result.ok) return { status: "invalid", errors: result.errors };
   // The price comes from the tier on the server, never from the browser.
-  return { status: "confirmed", price: result.tier.price };
+  // Until ai_assessments lands (FF-67) the safety flag comes from the browser. A wrong value can only
+  // raise the job's priority; it cannot change the price.
+  return { status: "confirmed", price: result.tier.price, isUrgent: request.safetyFlag === true };
 }

@@ -5,6 +5,7 @@
 
 export * from "./common";
 export * from "./user";
+export * from "./assessment";
 export * from "./catalog";
 export * from "./technician";
 export * from "./job";

@@ -95,6 +95,8 @@ export type BookingRequest = {
   date: string;
   slotStart: string;
   notes: string;
+  /** REQ-AI-05: the AI safety flag, which marks the job Urgent. It never changes the price (BR-08). */
+  safetyFlag: boolean;
 };
 
 export type BookingField = "tier" | "address" | "slot" | "notes";

@@ -17,6 +17,7 @@ import { TIER_LABEL } from "@/lib/catalog-data";
 import { formatCurrency } from "@/lib/utils";
 import type { Property, ServiceArea, ServiceTier } from "@/types";
 import { confirmBooking } from "./actions";
+import { PhotoSuggestion, SafetyWarning } from "./photo-suggestion";
 
 const STEPS = ["Service and price", "Address", "Date and time", "Review and confirm"] as const;
 
@@ -51,9 +52,10 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     date: "",
     slotStart: "",
     notes: "",
+    safetyFlag: false,
   });
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
-  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState<{ price: number; isUrgent: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -73,7 +75,8 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
         next.date = "";
         next.slotStart = "";
       }
-      if ("serviceId" in patch) next.tierId = "";
+      // Accepting a suggestion sets the service and its tier together (FF-60).
+      if ("serviceId" in patch && !("tierId" in patch)) next.tierId = "";
       return next;
     });
     setErrors({});
@@ -102,7 +105,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
       try {
         const result = await confirmBooking(form);
         if (result.status === "confirmed") {
-          setConfirmedPrice(result.price);
+          setConfirmed({ price: result.price, isUrgent: result.isUrgent });
         } else {
           setErrors(result.errors);
           // Send the customer back to the first step with a problem.
@@ -114,14 +117,17 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     });
   }
 
-  if (confirmedPrice !== null && service && tier) {
+  if (confirmed && service && tier) {
     return (
       <section className="flex flex-col items-start gap-4 rounded-2xl border border-gray-200 p-5 sm:p-6 dark:border-gray-800">
-        <StatusBadge tone="success">Booking confirmed</StatusBadge>
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge tone="success">Booking confirmed</StatusBadge>
+          {confirmed.isUrgent && <StatusBadge tone="danger">Urgent</StatusBadge>}
+        </div>
         <h2 className="text-xl font-semibold">We&apos;re finding a technician</h2>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {service.name}, {TIER_LABEL[tier.level]} · {formatDay(form.date)}, {formatSlot(form.slotStart)} ·{" "}
-          {formatCurrency(confirmedPrice)} fixed price. You&apos;ll get your ticket number and updates in My jobs.
+          {formatCurrency(confirmed.price)} fixed price. You&apos;ll get your ticket number and updates in My jobs.
         </p>
         <p className="text-sm text-amber-700 dark:text-amber-400">
           Sample booking: it isn&apos;t saved yet. Saving bookings and tickets comes with the jobs tables (FF-24).
@@ -135,6 +141,11 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
 
   const summary = (
     <>
+      {form.safetyFlag && (
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          <StatusBadge tone="danger">Urgent</StatusBadge> Possible safety risk
+        </p>
+      )}
       {service ? (
         <dl className="flex flex-col gap-2 text-sm">
           <SummaryRow label="Service" value={service.name} />
@@ -181,6 +192,23 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
             ))}
           </ol>
           <h2 className="text-lg font-semibold">{STEPS[step]}</h2>
+        </div>
+
+        {form.safetyFlag && <SafetyWarning />}
+
+        {/* Hidden instead of removed on later steps, so the photos and the suggestion are still there on Back. */}
+        <div hidden={step !== 0}>
+          <PhotoSuggestion
+            services={services}
+            tiers={tiers}
+            serviceId={form.serviceId}
+            tierId={form.tierId}
+            onAccept={(serviceId, tierId) => update(serviceId === form.serviceId ? { tierId } : { serviceId, tierId })}
+            onAssessed={(safetyFlag, description) =>
+              // The description also helps the technician, so it starts the notes if they are empty.
+              setForm((current) => ({ ...current, safetyFlag, notes: current.notes.trim() ? current.notes : description }))
+            }
+          />
         </div>
 
         {step === 0 && (
