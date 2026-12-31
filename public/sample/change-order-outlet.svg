@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Drawing of a scorched wall outlet with exposed wiring">
+  <rect width="640" height="400" fill="#e7e2d8"/>
+  <path d="M0 330h640v70H0z" fill="#c9bfae"/>
+  <ellipse cx="330" cy="180" rx="150" ry="135" fill="#8a7763" opacity=".35"/>
+  <rect x="235" y="85" width="190" height="200" rx="14" fill="#f8f7f4" stroke="#a49b8c" stroke-width="4"/>
+  <path d="M330 95c50 0 85 30 85 80 0 30-20 45-50 45-45 0-70-35-70-70 0-30 10-55 35-55z" fill="#4a3b30" opacity=".7"/>
+  <g fill="#2b2622">
+    <rect x="290" y="130" width="12" height="38" rx="3"/>
+    <rect x="348" y="130" width="12" height="38" rx="3"/>
+    <rect x="290" y="210" width="12" height="38" rx="3"/>
+    <rect x="348" y="210" width="12" height="38" rx="3"/>
+  </g>
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M425 240c50 10 40 60 90 60" stroke="#b3392f"/>
+    <path d="M425 215c70 0 60 40 115 35" stroke="#2f5d9b"/>
+  </g>
+  <text x="24" y="376" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#4b4338">Sample photo</text>
+</svg>
