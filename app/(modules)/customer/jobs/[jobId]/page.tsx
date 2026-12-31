@@ -7,9 +7,11 @@ import { TIER_LABEL } from "@/lib/catalog-data";
 import { getJobChangeOrders } from "@/lib/change-orders";
 import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
+import { getJobPayments } from "@/lib/payments";
 import { formatCurrency, formatDate, formatManilaDateTime } from "@/lib/utils";
 import { BookingStatusBadge } from "../booking-status-badge";
 import { ChangeOrdersCard } from "./change-orders-card";
+import { PaymentCard } from "./payment-card";
 
 // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
 const customerId = mockUserByRole.customer.id;
@@ -31,6 +33,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
   const booking = getCustomerBooking(customerId, jobId);
   if (!booking) notFound();
   const changeOrders = getJobChangeOrders(customerId, jobId);
+  const payments = getJobPayments(customerId, jobId);
 
   return (
     <>
@@ -53,6 +56,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
       </div>
 
       {changeOrders && <ChangeOrdersCard changeOrders={changeOrders} />}
+      {payments && <PaymentCard payments={payments} />}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Booking">

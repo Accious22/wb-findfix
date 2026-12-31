@@ -13,6 +13,7 @@ import type {
   Customer,
   Job,
   JobStatusHistory,
+  Payment,
   Property,
   Role,
   Service,
@@ -194,6 +195,10 @@ export const mockJobs = [
   { id: "job-6", ticket: "FIX-2026-000006", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "completed", scheduled_date: "2026-12-05", slot_start: "15:00", slot_end: "17:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: true, description: "Water leaking under the sink, floor getting wet.", created_at: "2026-12-04T11:05:00Z" },
   // FF-50: work is paused until the sample customer decides on an extra charge.
   { id: "job-50", ticket: "FIX-2026-000050", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-electrical-standard", technician_id: "user-tech-ramon", status: "pending_change_approval", scheduled_date: "2026-12-14", slot_start: "10:00", slot_end: "12:00", price_snapshot: 1100, commission_rate_snapshot: 0.18, is_urgent: false, description: "Two kitchen outlets stopped working.", created_at: "2026-12-12T01:00:00Z" },
+  // FF-49: finished jobs at each payment stage: rejected, submitted, and not yet paid.
+  { id: "job-47", ticket: "FIX-2026-000047", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-basic", technician_id: "user-tech-liza", status: "confirmed", scheduled_date: "2026-12-08", slot_start: "08:00", slot_end: "10:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Shower valve leaking.", created_at: "2026-12-06T02:00:00Z" },
+  { id: "job-48", ticket: "FIX-2026-000048", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-electrical-basic", technician_id: "user-tech-ramon", status: "confirmed", scheduled_date: "2026-12-10", slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.18, is_urgent: false, description: "Hallway switch is loose.", created_at: "2026-12-08T03:00:00Z" },
+  { id: "job-49", ticket: "FIX-2026-000049", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-aircon-standard", technician_id: "user-tech-ramon", status: "confirmed", scheduled_date: "2026-12-11", slot_start: "08:00", slot_end: "10:00", price_snapshot: 1500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Living room aircon drips water.", created_at: "2026-12-09T01:00:00Z" },
 ] satisfies Job[];
 
 /** Status changes for each job, oldest first (job_status_history; FF-21 booking detail). */
@@ -232,6 +237,32 @@ export const mockJobStatusHistory = [
   { job_id: "job-50", from_status: "in_progress", to_status: "pending_change_approval", actor_id: "user-tech-ramon", note: "Extra charge proposed: replacement outlet covers.", created_at: "2026-12-14T02:15:00Z" },
   { job_id: "job-50", from_status: "pending_change_approval", to_status: "in_progress", actor_id: "user-customer-ana", note: "Extra charge approved.", created_at: "2026-12-14T02:18:00Z" },
   { job_id: "job-50", from_status: "in_progress", to_status: "pending_change_approval", actor_id: "user-tech-ramon", note: "Extra charge proposed: scorched outlet and wiring.", created_at: "2026-12-14T02:40:00Z" },
+  { job_id: "job-47", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-06T02:00:00Z" },
+  { job_id: "job-47", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-06T02:00:05Z" },
+  { job_id: "job-47", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-06T02:30:00Z" },
+  { job_id: "job-47", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-liza", note: null, created_at: "2026-12-08T00:40:00Z" },
+  { job_id: "job-47", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-liza", note: null, created_at: "2026-12-08T01:00:00Z" },
+  { job_id: "job-47", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-12-08T01:05:00Z" },
+  { job_id: "job-47", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-12-08T02:30:00Z" },
+  { job_id: "job-47", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-12-08T03:00:00Z" },
+  { job_id: "job-48", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-08T03:00:00Z" },
+  { job_id: "job-48", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-08T03:00:05Z" },
+  { job_id: "job-48", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-08T03:30:00Z" },
+  { job_id: "job-48", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T04:40:00Z" },
+  { job_id: "job-48", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T05:00:00Z" },
+  { job_id: "job-48", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-10T05:05:00Z" },
+  { job_id: "job-48", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-ramon", note: "Before and after photos uploaded.", created_at: "2026-12-10T06:30:00Z" },
+  { job_id: "job-48", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-12-10T07:00:00Z" },
+  { job_id: "job-49", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-12-09T01:00:00Z" },
+  { job_id: "job-49", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-09T01:00:05Z" },
+  { job_id: "job-49", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-09T01:30:00Z" },
+  { job_id: "job-49", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-11T00:40:00Z" },
+  { job_id: "job-49", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-11T01:00:00Z" },
+  { job_id: "job-49", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-ramon", note: null, created_at: "2026-12-11T01:05:00Z" },
+  { job_id: "job-49", from_status: "in_progress", to_status: "pending_change_approval", actor_id: "user-tech-ramon", note: "Extra charge proposed: new drain hose.", created_at: "2026-12-11T01:30:00Z" },
+  { job_id: "job-49", from_status: "pending_change_approval", to_status: "in_progress", actor_id: "user-customer-ana", note: "Extra charge approved.", created_at: "2026-12-11T01:34:00Z" },
+  { job_id: "job-49", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-ramon", note: "Before and after photos uploaded.", created_at: "2026-12-11T02:30:00Z" },
+  { job_id: "job-49", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-12-11T03:00:00Z" },
 ] satisfies JobStatusHistory[];
 
 // ---------------------------------------------------------------- Change orders
@@ -240,4 +271,14 @@ export const mockJobStatusHistory = [
 export const mockChangeOrders = [
   { id: "co-1", job_id: "job-50", proposed_by: "user-tech-ramon", reason: "Two outlet covers are cracked and need replacing. Parts are not included in the fixed price.", amount: 250, photo_path: null, status: "approved", decided_at: "2026-12-14T02:18:00Z", created_at: "2026-12-14T02:15:00Z" },
   { id: "co-2", job_id: "job-50", proposed_by: "user-tech-ramon", reason: "The second outlet is scorched and its wiring is burnt. It needs a new outlet and about two meters of wire to be safe.", amount: 650, photo_path: "change-orders/job-50/outlet.jpg", status: "pending", decided_at: null, created_at: "2026-12-14T02:40:00Z" },
+  { id: "co-3", job_id: "job-49", proposed_by: "user-tech-ramon", reason: "The drain hose is torn and needs replacing.", amount: 300, photo_path: null, status: "approved", decided_at: "2026-12-11T01:34:00Z", created_at: "2026-12-11T01:30:00Z" },
 ] satisfies ChangeOrder[];
+
+// ---------------------------------------------------------------- Payments
+
+/** Payments submitted by customers (payments; FF-49). job-49 has none yet. */
+export const mockPayments = [
+  { id: "pay-1", job_id: "job-1", kind: "job", method: "gcash", amount: 1500, reference_no: "SAMPLE-000001", proof_path: null, status: "verified", rejection_reason: null, verified_by: "user-coordinator-mia", verified_at: "2026-11-21T02:00:00Z", receipt_no: "RCT-2026-000001", created_at: "2026-11-20T06:10:00Z" },
+  { id: "pay-2", job_id: "job-47", kind: "job", method: "bank_transfer", amount: 500, reference_no: "SAMPLE-000002", proof_path: null, status: "rejected", rejection_reason: "The reference number does not match any transfer we received.", verified_by: "user-coordinator-mia", verified_at: "2026-12-09T03:00:00Z", receipt_no: null, created_at: "2026-12-08T06:00:00Z" },
+  { id: "pay-3", job_id: "job-48", kind: "job", method: "gcash", amount: 500, reference_no: null, proof_path: "payments/job-48/proof.jpg", status: "submitted", rejection_reason: null, verified_by: null, verified_at: null, receipt_no: null, created_at: "2026-12-10T08:00:00Z" },
+] satisfies Payment[];
