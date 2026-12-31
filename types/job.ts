@@ -65,3 +65,17 @@ export interface JobStatusHistory {
   note: string | null;
   created_at: Timestamp;
 }
+
+/** photo_kind enum (ERD v1). */
+export type JobPhotoKind = "booking" | "before" | "after";
+
+/** job_photos: a photo of the problem or the proof of work (REQ-TEC-05). */
+export interface JobPhoto {
+  id: Id;
+  job_id: Id;
+  uploaded_by: Id;
+  kind: JobPhotoKind;
+  /** Path in a private bucket (SEC-07). Sample photos use a path under public/. */
+  storage_path: string;
+  created_at: Timestamp;
+}
