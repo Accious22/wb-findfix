@@ -8,6 +8,8 @@ import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { BookingStatusBadge } from "../booking-status-badge";
+import { CompletionCard } from "./completion-card";
+import { TechnicianLink } from "./technician-link";
 
 // The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
 const customerId = mockUserByRole.customer.id;
@@ -49,6 +51,8 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
         <SampleDataNotice className="self-start sm:self-auto" />
       </div>
 
+      <CompletionCard booking={booking} />
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Booking">
           <dl className="grid grid-cols-1 gap-3 text-sm">
@@ -70,7 +74,9 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
             <Row label="Schedule">
               {formatDate(booking.scheduled_date)}, {booking.slot_start}–{booking.slot_end}
             </Row>
-            <Row label="Technician">{booking.technicianName ?? "Finding a technician"}</Row>
+            <Row label="Technician">
+              <TechnicianLink id={booking.technician_id} name={booking.technicianName} />
+            </Row>
             {booking.description && <Row label="Your notes">{booking.description}</Row>}
           </dl>
         </Card>

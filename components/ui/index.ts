@@ -15,6 +15,7 @@ export {
   type StatusBadgeProps,
 } from "./status-badge";
 export { StatCard } from "./stat-card";
+export { AverageRating, StarIcon, Stars } from "./stars";
 export { UserBadge, UserBadgeSkeleton } from "./user-badge";
 export { Table, type TableColumn, type TableProps } from "./table";
 export { ToastProvider, useToast, type ToastOptions, type ToastTone } from "./toast";

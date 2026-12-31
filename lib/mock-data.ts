@@ -11,8 +11,10 @@
 import type {
   Customer,
   Job,
+  JobPhoto,
   JobStatusHistory,
   Property,
+  Review,
   Role,
   Service,
   ServiceArea,
@@ -175,6 +177,23 @@ export const mockTechnicianServiceAreas = [
   { technician_id: "user-tech-jun", area_id: "area-marinig" },
 ] satisfies TechnicianServiceArea[];
 
+// ---------------------------------------------------------------- Proof photos and ratings
+
+/** Before and after proof photos (job_photos, REQ-TEC-05). Drawings stand in for real photos. */
+export const mockJobPhotos = [
+  { id: "photo-1-before", job_id: "job-1", uploaded_by: "user-tech-ramon", kind: "before", storage_path: "/sample-photos/aircon-before.svg", created_at: "2026-11-20T01:12:00Z" },
+  { id: "photo-1-after", job_id: "job-1", uploaded_by: "user-tech-ramon", kind: "after", storage_path: "/sample-photos/aircon-after.svg", created_at: "2026-11-20T02:40:00Z" },
+  { id: "photo-6-before", job_id: "job-6", uploaded_by: "user-tech-liza", kind: "before", storage_path: "/sample-photos/sink-before.svg", created_at: "2026-12-05T07:22:00Z" },
+  { id: "photo-6-after", job_id: "job-6", uploaded_by: "user-tech-liza", kind: "after", storage_path: "/sample-photos/sink-after.svg", created_at: "2026-12-05T08:28:00Z" },
+] satisfies JobPhoto[];
+
+/** One review per job, by its customer (reviews, REQ-CUS-08). job-1 has none, so it can be rated. */
+export const mockReviews = [
+  { id: "review-56", job_id: "job-56", stars: 5, comment: "Quick and tidy. The valve has not dripped since.", created_at: "2026-11-11T07:00:00Z" },
+  { id: "review-57", job_id: "job-57", stars: 5, comment: "Explained the fault before fixing it.", created_at: "2026-11-13T03:00:00Z" },
+  { id: "review-58", job_id: "job-58", stars: 4, comment: null, created_at: "2026-11-16T09:00:00Z" },
+] satisfies Review[];
+
 // ---------------------------------------------------------------- Properties and jobs
 
 export const mockProperties = [
@@ -186,6 +205,10 @@ export const mockProperties = [
 /** Jobs across the lifecycle so screens can show every common status. */
 export const mockJobs = [
   { id: "job-1", ticket: "FIX-2026-000001", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-aircon-standard", technician_id: "user-tech-ramon", status: "closed", scheduled_date: "2026-11-20", slot_start: "09:00", slot_end: "11:00", price_snapshot: 1500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Aircon not cooling well.", created_at: "2026-11-18T03:10:00Z" },
+  // Finished jobs with a rating (FF-58), so technician averages have something to average.
+  { id: "job-56", ticket: "FIX-2026-000056", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-plumbing-basic", technician_id: "user-tech-liza", status: "closed", scheduled_date: "2026-11-11", slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Shower valve dripping.", created_at: "2026-11-09T02:00:00Z" },
+  { id: "job-57", ticket: "FIX-2026-000057", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-electrical-standard", technician_id: "user-tech-ramon", status: "closed", scheduled_date: "2026-11-13", slot_start: "08:00", slot_end: "10:00", price_snapshot: 1100, commission_rate_snapshot: 0.18, is_urgent: false, description: "Two dead outlets in the kitchen.", created_at: "2026-11-11T05:00:00Z" },
+  { id: "job-58", ticket: "FIX-2026-000058", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-plumbing-standard", technician_id: "user-tech-liza", status: "closed", scheduled_date: "2026-11-16", slot_start: "10:00", slot_end: "12:00", price_snapshot: 1200, commission_rate_snapshot: 0.15, is_urgent: false, description: "Toilet and sink both leaking.", created_at: "2026-11-14T03:00:00Z" },
   { id: "job-2", ticket: "FIX-2026-000002", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-1", service_tier_id: "tier-plumbing-basic", technician_id: "user-tech-liza", status: "in_progress", scheduled_date: "2026-12-07", slot_start: "13:00", slot_end: "15:00", price_snapshot: 500, commission_rate_snapshot: 0.15, is_urgent: false, description: "Kitchen faucet dripping.", created_at: "2026-12-05T07:45:00Z" },
   { id: "job-3", ticket: "FIX-2026-000003", customer_id: "user-customer-ana", property_id: "prop-ana-home", service_tier_id: "tier-electrical-basic", technician_id: "user-tech-ramon", status: "assigned", scheduled_date: "2026-12-09", slot_start: "10:00", slot_end: "12:00", price_snapshot: 500, commission_rate_snapshot: 0.18, is_urgent: false, description: "Bedroom outlet sparks when plugging in.", created_at: "2026-12-06T01:20:00Z" },
   { id: "job-4", ticket: "FIX-2026-000004", customer_id: "user-customer-carlo", property_id: "prop-carlo-unit-2", service_tier_id: "tier-computer-standard", technician_id: null, status: "escalated", scheduled_date: "2026-12-10", slot_start: "14:00", slot_end: "16:00", price_snapshot: 900, commission_rate_snapshot: 0.15, is_urgent: false, description: "Office laptop will not boot.", created_at: "2026-12-06T09:00:00Z" },
@@ -204,6 +227,33 @@ export const mockJobStatusHistory = [
   { job_id: "job-1", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-ramon", note: "Before and after photos uploaded.", created_at: "2026-11-20T02:45:00Z" },
   { job_id: "job-1", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-11-20T05:00:00Z" },
   { job_id: "job-1", from_status: "confirmed", to_status: "closed", actor_id: "user-coordinator-mia", note: "Payment verified.", created_at: "2026-11-21T02:00:00Z" },
+  { job_id: "job-56", from_status: null, to_status: "requested", actor_id: "user-customer-ana", note: null, created_at: "2026-11-09T02:00:00Z" },
+  { job_id: "job-56", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-11-09T02:00:05Z" },
+  { job_id: "job-56", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-11-09T02:20:00Z" },
+  { job_id: "job-56", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-liza", note: null, created_at: "2026-11-11T04:35:00Z" },
+  { job_id: "job-56", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-liza", note: null, created_at: "2026-11-11T05:00:00Z" },
+  { job_id: "job-56", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-11-11T05:05:00Z" },
+  { job_id: "job-56", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-11-11T06:10:00Z" },
+  { job_id: "job-56", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-ana", note: null, created_at: "2026-11-11T07:00:00Z" },
+  { job_id: "job-56", from_status: "confirmed", to_status: "closed", actor_id: "user-coordinator-mia", note: "Payment verified.", created_at: "2026-11-12T01:00:00Z" },
+  { job_id: "job-57", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-11-11T05:00:00Z" },
+  { job_id: "job-57", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-11-11T05:00:05Z" },
+  { job_id: "job-57", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-11T05:25:00Z" },
+  { job_id: "job-57", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-12T23:40:00Z" },
+  { job_id: "job-57", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-13T00:00:00Z" },
+  { job_id: "job-57", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-ramon", note: null, created_at: "2026-11-13T00:05:00Z" },
+  { job_id: "job-57", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-ramon", note: "Before and after photos uploaded.", created_at: "2026-11-13T01:40:00Z" },
+  { job_id: "job-57", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-carlo", note: null, created_at: "2026-11-13T03:00:00Z" },
+  { job_id: "job-57", from_status: "confirmed", to_status: "closed", actor_id: "user-coordinator-mia", note: "Payment verified.", created_at: "2026-11-14T02:00:00Z" },
+  { job_id: "job-58", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-11-14T03:00:00Z" },
+  { job_id: "job-58", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-11-14T03:00:05Z" },
+  { job_id: "job-58", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-11-14T03:30:00Z" },
+  { job_id: "job-58", from_status: "assigned", to_status: "en_route", actor_id: "user-tech-liza", note: null, created_at: "2026-11-16T01:35:00Z" },
+  { job_id: "job-58", from_status: "en_route", to_status: "arrived", actor_id: "user-tech-liza", note: null, created_at: "2026-11-16T02:00:00Z" },
+  { job_id: "job-58", from_status: "arrived", to_status: "in_progress", actor_id: "user-tech-liza", note: null, created_at: "2026-11-16T02:05:00Z" },
+  { job_id: "job-58", from_status: "in_progress", to_status: "completed", actor_id: "user-tech-liza", note: "Before and after photos uploaded.", created_at: "2026-11-16T03:50:00Z" },
+  { job_id: "job-58", from_status: "completed", to_status: "confirmed", actor_id: "user-customer-carlo", note: null, created_at: "2026-11-16T09:00:00Z" },
+  { job_id: "job-58", from_status: "confirmed", to_status: "closed", actor_id: "user-coordinator-mia", note: "Payment verified.", created_at: "2026-11-17T02:00:00Z" },
   { job_id: "job-2", from_status: null, to_status: "requested", actor_id: "user-customer-carlo", note: null, created_at: "2026-12-05T07:45:00Z" },
   { job_id: "job-2", from_status: "requested", to_status: "awaiting_assignment", actor_id: null, note: null, created_at: "2026-12-05T07:45:05Z" },
   { job_id: "job-2", from_status: "awaiting_assignment", to_status: "assigned", actor_id: "user-tech-liza", note: null, created_at: "2026-12-05T08:30:00Z" },
