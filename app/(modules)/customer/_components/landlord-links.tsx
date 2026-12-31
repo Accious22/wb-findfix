@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/components/ui";
 
 const LINKS = [
+  { href: "/customer/properties", title: "Properties", text: "Every property and unit, with its job history." },
   { href: "/customer/subscriptions", title: "Maintenance plans", text: "Scheduled visits, invoices, and plan changes." },
 ];
 
