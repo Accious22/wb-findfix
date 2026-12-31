@@ -4,6 +4,7 @@ import { getCustomerDashboard } from "@/lib/dashboard-data";
 import { mockUserByRole } from "@/lib/mock-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { DashboardHeader } from "../_components/dashboard-header";
+import { LandlordLinks } from "./_components/landlord-links";
 
 export const metadata: Metadata = { title: "Customer" };
 
@@ -55,6 +56,8 @@ export default function CustomerHome() {
           </div>
         )}
       </section>
+
+      <LandlordLinks />
     </>
   );
 }
