@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * FF-24: RLS and constraint tests for migration 0003 (properties, jobs, availability_slots,
- * job_status_history), run as every role.
+ * job_status_history), run as every role. FF-25: tickets, price snapshots, and app_settings
+ * (migration 0004). Each test job uses up one real ticket number; gaps are allowed.
  *
  * Creates temporary users (two customers, two technicians, a coordinator, and an admin) and
  * temporary catalog, property, and job rows, signs in as each user with the publishable key,
@@ -186,14 +187,7 @@ try {
   check(Boolean(mismatch.error), "a job cannot use another customer's property (composite foreign key)");
   const badSlot = await service.from("jobs").insert(jobRow(alice, fx.aliceHome, { slot_start: "11:00", slot_end: "09:00" })).select();
   check(Boolean(badSlot.error), "a slot must end after it starts");
-  const zeroPrice = await service.from("jobs").insert(jobRow(alice, fx.aliceHome, { price_snapshot: 0 })).select();
-  check(Boolean(zeroPrice.error), "a price snapshot must be above zero (BR-01)");
-  const badRate = await service.from("jobs").insert(jobRow(alice, fx.aliceHome, { commission_rate_snapshot: 1 })).select();
-  check(Boolean(badRate.error), "a commission rate must be below 1 (REQ-PAY-04)");
-  const badTicket = await service.from("jobs").insert(jobRow(alice, fx.aliceHome, { ticket: "FIX-1" })).select();
-  check(Boolean(badTicket.error), "a ticket must match FIX-YYYY-NNNNNN (REQ-CUS-04)");
-  const dupTicket = await service.from("jobs").insert(jobRow(alice, fx.aliceHome, { ticket: fx.aliceJob.ticket })).select();
-  check(Boolean(dupTicket.error), "tickets are unique (REQ-CUS-04)");
+  // Ticket, price, and rate sent by a client are replaced at insert (FF-25): see the section below.
 
   const aliceJobs = await alice.client.from("jobs").select("id");
   check(JSON.stringify(ids(aliceJobs)) === JSON.stringify([fx.aliceJob.id]), "a customer reads only their own jobs");
@@ -341,8 +335,64 @@ try {
   const tech2Delete = await tech2.client.from("availability_slots").delete().eq("id", weekly.data.id).select();
   check(refused(tech2Delete), "a technician cannot delete another technician's window");
 
+  section("tickets and price snapshot (FF-25: REQ-CUS-03, REQ-CUS-04, REQ-PAY-04)");
+  const snapCols = "id, ticket, price_snapshot, commission_rate_snapshot";
+  const sent = await service
+    .from("jobs")
+    .insert(jobRow(bob, fx.bobUnit, { ticket: "FIX-1", price_snapshot: 1, commission_rate_snapshot: 0.99 }))
+    .select(snapCols)
+    .single();
+  const manilaYear = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric" }).format(new Date());
+  check(
+    !sent.error && new RegExp(`^FIX-${manilaYear}-\\d{6}$`).test(sent.data.ticket),
+    "a ticket FIX-YYYY-NNNNNN is generated on insert (Manila year); a sent ticket is ignored",
+  );
+  check(
+    Number(sent.data?.price_snapshot) === 500 && Number(sent.data?.commission_rate_snapshot) === 0.15,
+    "the tier price and default commission are copied; sent values are ignored (SEC-05)",
+  );
+  const second = await service.from("jobs").insert(jobRow(bob, fx.bobUnit)).select(snapCols).single();
+  check(
+    !second.error && second.data.ticket !== sent.data?.ticket && second.data.ticket !== fx.aliceJob.ticket,
+    "every job gets a different ticket",
+  );
+  await service.from("service_tiers").update({ price: 650 }).eq("id", fx.tier.id);
+  const reread = await service.from("jobs").select("price_snapshot").eq("id", sent.data?.id).single();
+  check(Number(reread.data?.price_snapshot) === 500, "a later catalog price change does not alter an existing job");
+  await service.from("service_categories").update({ commission_rate: 0.18 }).eq("id", fx.cat.id);
+  const third = await service.from("jobs").insert(jobRow(bob, fx.bobUnit)).select(snapCols).single();
+  check(
+    Number(third.data?.price_snapshot) === 650 && Number(third.data?.commission_rate_snapshot) === 0.18,
+    "a new job takes the new price and the category's own rate (BR-02)",
+  );
+  const editPrice = await service.from("jobs").update({ price_snapshot: 1 }).eq("id", sent.data?.id).select();
+  check(Boolean(editPrice.error), "the price snapshot cannot change, even with the secret key");
+  const editTicket = await service.from("jobs").update({ ticket: "FIX-2099-000001" }).eq("id", sent.data?.id).select();
+  check(Boolean(editTicket.error), "the ticket cannot change");
+  await service.from("jobs").delete().in("id", [sent.data?.id, second.data?.id, third.data?.id].filter(Boolean));
+
+  section("app_settings (SRS Section 6)");
+  const readRate = await alice.client.from("app_settings").select("value").eq("key", "default_commission_rate");
+  check(Number(readRate.data?.[0]?.value) === 0.15, "a signed-in user reads the default commission rate");
+  const custSet = await alice.client.from("app_settings").update({ value: 0.5 }).eq("key", "default_commission_rate").select();
+  check(refused(custSet), "a customer cannot change a setting");
+  const coordSet = await coord.client.from("app_settings").update({ value: 0.5 }).eq("key", "default_commission_rate").select();
+  check(refused(coordSet), "a coordinator cannot change a setting");
+  const bossSet = await boss.client.from("app_settings").update({ value: 12 }).eq("key", "weekly_job_cap").select("value, updated_by");
+  check(
+    !bossSet.error && Number(bossSet.data?.[0]?.value) === 12 && bossSet.data[0].updated_by === boss.id,
+    "the admin changes a setting and is recorded as updated_by",
+  );
+  await service.from("app_settings").update({ value: 10 }).eq("key", "weekly_job_cap");
+  for (const [key, bad] of [["default_commission_rate", 15], ["default_commission_rate", 0.12345], ["weekly_job_cap", 0], ["weekly_job_cap", "ten"]]) {
+    const res = await boss.client.from("app_settings").update({ value: bad }).eq("key", key).select();
+    check(refused(res), `an invalid value is refused (${key} = ${JSON.stringify(bad)})`);
+  }
+  const bossAdd = await boss.client.from("app_settings").insert({ key: "made_up", value: 1 }).select();
+  check(refused(bossAdd), "no client adds setting keys (migrations do)");
+
   section("anonymous users");
-  for (const table of ["properties", "jobs", "availability_slots", "job_status_history"]) {
+  for (const table of ["properties", "jobs", "availability_slots", "job_status_history", "app_settings"]) {
     const res = await anon.client.from(table).select("id").limit(1);
     check(Boolean(res.error) || res.data.length === 0, `anonymous users read no ${table}`);
   }
@@ -359,6 +409,9 @@ try {
 } catch (error) {
   check(false, error.message);
 } finally {
+  // Put the settings back even if a refusal check failed or the script stopped early.
+  await service.from("app_settings").update({ value: 0.15 }).eq("key", "default_commission_rate");
+  await service.from("app_settings").update({ value: 10 }).eq("key", "weekly_job_cap");
   await removeAll().catch((e) => check(false, `cleanup: ${e.message}`));
   for (const id of createdUsers) {
     const del = await service.auth.admin.deleteUser(id);
