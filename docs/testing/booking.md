@@ -64,15 +64,15 @@ The table and RLS cases for jobs, tickets, and the audit log are in [rls-test-re
 | TC-BKG-30 | REQ-ADM-07 | Admin, Coordinator | A barangay | Admin deactivates it; Coordinator tries to change it | Admin succeeds; Coordinator refused | As expected | Pass | 2027-01-02 |
 
 ## Browser checks
-Run by hand on the Vercel preview at 375 px and desktop width. They need at least one active technician with availability on the live project: it has none yet, so no slot can open (correct under REQ-BKG-01).
+Run on January 2, 2027 in headless Chrome (Playwright) against a production build of `dev`, at 375 px and 1280 px, on the live project. `seed-test-accounts.mjs` now gives the test technician weekly availability (Monday to Saturday, 08:00-17:00), so slots open. The booking, temporary barangay, and accounts made by the checks were deleted afterwards.
 
 | TC ID | Requirement | Role | Steps | Expected result | Actual result | Status | Date |
 |---|---|---|---|---|---|---|---|
-| TC-BKG-UI-01 | REQ-CUS-02 | Customer | Go through the wizard with a new address | Each step validates; the summary shows the fixed price | | Pending | |
-| TC-BKG-UI-02 | REQ-CUS-04 | Customer | Confirm the booking | Ticket shown; "View booking" opens it | | Pending | |
-| TC-BKG-UI-03 | REQ-BKG-01 | Customer | Barangay with no free technician | "No technician is free" message | | Pending | |
-| TC-BKG-UI-04 | REQ-ADM-03 | Admin | Edit a tier at 375 px; enter a bad price | Error shown; typed value kept | | Pending | |
-| TC-BKG-UI-05 | REQ-ADM-07 | Admin | Deactivate a barangay | Asks first; the barangay is gone from the wizard | | Pending | |
+| TC-BKG-UI-01 | REQ-CUS-02 | Customer | Go through the wizard with a new address | Each step validates; the summary shows the fixed price | Address step asks for a street address; date and time buttons 44 px or more; the review shows the fixed price and the Pulo address | Pass | 2027-01-02 |
+| TC-BKG-UI-02 | REQ-CUS-04 | Customer | Confirm the booking | Ticket shown; "View booking" opens it | Ticket FIX-2027-000026 shown; View booking opens it with the address; no sideways scrolling | Pass | 2027-01-02 |
+| TC-BKG-UI-03 | REQ-BKG-01 | Customer | Barangay with no free technician | "No technician is free" message | Days with no free technician (Sundays) cannot be picked. A whole barangay without a technician can't happen yet: until FF-36 any active technician serves every barangay | Partial | 2027-01-02 |
+| TC-BKG-UI-04 | REQ-ADM-03 | Admin | Edit a tier at 375 px; enter a bad price | Error shown; typed value kept | "Enter a price above 0, like 650 or 650.50." shown; 12.345 kept in the field; no sideways scrolling | Pass | 2027-01-02 |
+| TC-BKG-UI-05 | REQ-ADM-07 | Admin | Deactivate a barangay | Asks first; the barangay is gone from the wizard | Confirmation asked; the barangay is gone from the wizard's list | Pass | 2027-01-02 |
 
 ## Run log
 | Date | Script | Result | Build |
@@ -83,8 +83,9 @@ Run by hand on the Vercel preview at 375 px and desktop width. They need at leas
 | 2027-01-02 | test-rls-bookings.mjs | 77 passed, 0 failed | live Supabase |
 | 2027-01-02 | test-audit-log.mjs | 20 passed, 0 failed | live Supabase |
 | 2027-01-02 | Local PGlite, all migrations 0001-0008 | 184 passed, 0 failed | local |
+| 2027-01-02 | Browser checks (headless Chrome) | 11 of 11 booking checks passed; TC-BKG-UI-03 partial | `next start` of `dev` |
 
 ## Not covered yet
 - Matching by skill and barangay (BR-06 full rule) waits for technician skills and areas in FF-35 and FF-36 (Sprint 3). Until then any active, free technician counts.
 - The technician's name and photo on the booking (REQ-CUS-05) come with the Sprint 4 job tracker.
-- The browser checks above, until the PM runs them.
+- TC-BKG-UI-03 in full (a barangay no technician serves) after FF-36.

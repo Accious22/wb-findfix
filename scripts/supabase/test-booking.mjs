@@ -154,8 +154,9 @@ try {
     .in("technician_id", [tech.id, tech2.id])
     .eq("scheduled_date", D);
   check(own.data?.length === 2, "setup: tech busy 08-10, tech2 busy 09-11");
-  const bobTry = await book(bob, fx.bobHome.id, D, "08:00");
+  // Ask before booking: Bob's own booking uses up a free technician's slot (capacity rule).
   const realOthers = (await slotsOf(bob))?.includes("08:00");
+  const bobTry = await book(bob, fx.bobHome.id, D, "08:00");
   check(
     realOthers ? !bobTry.error : bobTry.error?.message === "slot_unavailable",
     "08:00 is refused when every technician is busy or partly overlapping (unless real technicians are free)",

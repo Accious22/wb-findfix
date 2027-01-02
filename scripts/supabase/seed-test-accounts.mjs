@@ -6,6 +6,9 @@
  * 1. Creates the user with a confirmed email, or finds the existing one.
  * 2. Sets the role in user_roles (the sign-up trigger always starts as Customer).
  * 3. Makes sure the profile is active, has the test name, and (Customer) a barangay.
+ * 4. (Technician) Adds weekly availability, Monday to Saturday 08:00-17:00, if the account has
+ *    none yet, so booking slots open for demos (REQ-BKG-01, REQ-TEC-02). Existing windows are
+ *    never changed, so an edited calendar is kept.
  *
  * Passwords are never in the repository (FF-17). Each one comes from .env.local
  * (TEST_CUSTOMER_PASSWORD and so on). If one is missing for a new account, a strong password
@@ -36,7 +39,14 @@ if (!url || !secretKey) {
 /** The test accounts. Emails use example.com, so no real inbox receives mail. */
 const TEST_ACCOUNTS = [
   { role: "customer", email: "test.customer@example.com", fullName: "Test Customer", passwordVar: "TEST_CUSTOMER_PASSWORD", areaName: "Pulo" },
-  { role: "technician", email: "test.technician@example.com", fullName: "Test Technician", passwordVar: "TEST_TECHNICIAN_PASSWORD" },
+  {
+    role: "technician",
+    email: "test.technician@example.com",
+    fullName: "Test Technician",
+    passwordVar: "TEST_TECHNICIAN_PASSWORD",
+    // 1 Monday to 6 Saturday (0 = Sunday, migration 0003).
+    weeklyAvailability: { days: [1, 2, 3, 4, 5, 6], start: "08:00", end: "17:00" },
+  },
   { role: "coordinator", email: "test.coordinator@example.com", fullName: "Test Coordinator", passwordVar: "TEST_COORDINATOR_PASSWORD" },
   { role: "admin", email: "test.admin@example.com", fullName: "Test Admin", passwordVar: "TEST_ADMIN_PASSWORD" },
 ];
@@ -111,7 +121,22 @@ async function seedAccount(account) {
   if (prof.error) throw new Error(`update profile: ${prof.error.message}`);
   if (prof.data.length !== 1) throw new Error("update profile: no profiles row (is migration 0001 applied?)");
 
-  console.log(`OK    ${account.role.padEnd(11)} ${account.email}  ${action}${areaNote}`);
+  let availabilityNote = "";
+  if (account.weeklyAvailability) {
+    const { days, start, end } = account.weeklyAvailability;
+    const existing = await admin.from("availability_slots").select("id").eq("technician_id", user.id).limit(1);
+    if (existing.error) throw new Error(`read availability: ${existing.error.message} (is migration 0003 applied?)`);
+    if (existing.data.length === 0) {
+      const rows = days.map((day) => ({ technician_id: user.id, day_of_week: day, start_time: start, end_time: end }));
+      const added = await admin.from("availability_slots").insert(rows);
+      if (added.error) throw new Error(`add availability: ${added.error.message}`);
+      availabilityNote = `, availability added (Mon-Sat ${start}-${end})`;
+    } else {
+      availabilityNote = ", availability kept";
+    }
+  }
+
+  console.log(`OK    ${account.role.padEnd(11)} ${account.email}  ${action}${areaNote}${availabilityNote}`);
 }
 
 for (const account of TEST_ACCOUNTS) {
