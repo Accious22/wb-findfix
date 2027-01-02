@@ -2,26 +2,21 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { Button, buttonClasses, cn, Input, Select, StatusBadge } from "@/components/ui";
-import {
-  BOOKING_SLOTS,
-  bookableDates,
-  hasAnyAvailability,
-  isSlotAvailable,
-  type BookingField,
-  type BookingRequest,
-} from "@/lib/booking";
-import type { CatalogService } from "@/lib/catalog-data";
-import { TIER_LABEL } from "@/lib/catalog-data";
+import { BOOKING_SLOTS, bookableDates, TIER_LABEL, type BookingField, type BookingRequest } from "@/lib/booking";
 import { formatCurrency } from "@/lib/utils";
 import type { Property, ServiceArea, ServiceTier } from "@/types";
-import { confirmBooking } from "./actions";
+import { confirmBooking, loadAvailability, type AvailabilityResult } from "./actions";
+
+/** The catalog fields the wizard shows. */
+export type WizardService = { id: string; name: string; categoryName: string };
+
 
 const STEPS = ["Service and price", "Address", "Date and time", "Review and confirm"] as const;
 
 type Props = {
-  services: CatalogService[];
+  services: WizardService[];
   tiers: ServiceTier[];
   properties: Property[];
   areas: ServiceArea[];
@@ -53,9 +48,12 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     notes: "",
   });
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
-  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState<{ jobId: string; ticket: string; price: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Open slots come from the database for the chosen barangay (available_slots, FF-26).
+  const [availability, setAvailability] = useState<{ areaId: string; result: AvailabilityResult } | null>(null);
+  const [loadingSlots, startLoadingSlots] = useTransition();
 
   const dates = useMemo(() => bookableDates(), []);
   const service = services.find((s) => s.id === form.serviceId);
@@ -90,9 +88,29 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     return {};
   }
 
+  const slotsFor = availability?.areaId === areaId && availability.result.ok ? availability.result.byDate : null;
+  const isOpen = (date: string, start: string) => slotsFor?.[date]?.includes(start) ?? false;
+
+  // Only the latest request may set availability, so a slow older answer can't win.
+  const latestRequest = useRef(0);
+
+  function loadSlots(area: string) {
+    const request = ++latestRequest.current;
+    startLoadingSlots(async () => {
+      let result: AvailabilityResult;
+      try {
+        result = await loadAvailability(area);
+      } catch {
+        result = { ok: false, message: "Available times could not be loaded. Please try again." };
+      }
+      if (request === latestRequest.current) setAvailability({ areaId: area, result });
+    });
+  }
+
   function next() {
     const found = stepErrors(step);
     if (Object.keys(found).length > 0) return setErrors(found);
+    if (step === 1) loadSlots(areaId);
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
@@ -102,11 +120,18 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
       try {
         const result = await confirmBooking(form);
         if (result.status === "confirmed") {
-          setConfirmedPrice(result.price);
+          setConfirmed(result);
         } else {
           setErrors(result.errors);
           // Send the customer back to the first step with a problem.
-          setStep(result.errors.tier ? 0 : result.errors.address ? 1 : 2);
+          const back = result.errors.tier ? 0 : result.errors.address ? 1 : 2;
+          if (back === 2) {
+            // The slot may have just been taken: show fresh availability.
+            update({ slotStart: "" });
+            setErrors(result.errors);
+            loadSlots(areaId);
+          }
+          setStep(back);
         }
       } catch {
         setFailed(true);
@@ -114,21 +139,26 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
     });
   }
 
-  if (confirmedPrice !== null && service && tier) {
+  if (confirmed && service && tier) {
     return (
-      <section className="flex flex-col items-start gap-4 rounded-2xl border border-gray-200 p-5 sm:p-6 dark:border-gray-800">
+      <section
+        className="flex flex-col items-start gap-4 rounded-2xl border border-gray-200 p-5 sm:p-6 dark:border-gray-800"
+        role="status"
+      >
         <StatusBadge tone="success">Booking confirmed</StatusBadge>
-        <h2 className="text-xl font-semibold">We&apos;re finding a technician</h2>
+        <h2 className="text-xl font-semibold">Ticket {confirmed.ticket}</h2>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {service.name}, {TIER_LABEL[tier.level]} · {formatDay(form.date)}, {formatSlot(form.slotStart)} ·{" "}
-          {formatCurrency(confirmedPrice)} fixed price. You&apos;ll get your ticket number and updates in My jobs.
+          {formatCurrency(confirmed.price)} fixed price. We&apos;re finding a technician; follow the updates in My jobs.
         </p>
-        <p className="text-sm text-amber-700 dark:text-amber-400">
-          Sample booking: it isn&apos;t saved yet. Saving bookings and tickets comes with the jobs tables (FF-24).
-        </p>
-        <Link href="/customer/jobs" className={buttonClasses()}>
-          Go to My jobs
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/customer/jobs/${confirmed.jobId}`} className={buttonClasses()}>
+            View booking
+          </Link>
+          <Link href="/customer/jobs" className={buttonClasses({ variant: "secondary" })}>
+            Go to My jobs
+          </Link>
+        </div>
       </section>
     );
   }
@@ -294,10 +324,23 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
 
         {step === 2 && service && (
           <div className="flex flex-col gap-4">
-            {!hasAnyAvailability(service.id, areaId, dates) ? (
+            {loadingSlots || availability?.areaId !== areaId ? (
+              <p role="status" className="text-sm text-gray-600 dark:text-gray-400">
+                Checking available times…
+              </p>
+            ) : !availability.result.ok ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                  {availability.result.message}
+                </p>
+                <Button variant="secondary" onClick={() => loadSlots(areaId)}>
+                  Try again
+                </Button>
+              </div>
+            ) : !dates.some((date) => (slotsFor?.[date]?.length ?? 0) > 0) ? (
               <p className="rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
-                No technician serves {areaName ?? "this barangay"} for this service in the next two weeks. Try another address, or
-                check back soon.
+                No technician is free in {areaName ?? "this barangay"} in the next two weeks. Try another address, or check back
+                soon.
               </p>
             ) : (
               <>
@@ -305,7 +348,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                   <p className="text-sm font-medium">Date</p>
                   <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Date">
                     {dates.map((date) => {
-                      const open = BOOKING_SLOTS.some((slot) => isSlotAvailable(service.id, areaId, date, slot.start));
+                      const open = BOOKING_SLOTS.some((slot) => isOpen(date, slot.start));
                       return (
                         <button
                           key={date}
@@ -326,7 +369,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
                     <p className="text-sm font-medium">Time</p>
                     <div className="flex flex-wrap gap-2" role="group" aria-label="Time slot">
                       {BOOKING_SLOTS.map((slot) => {
-                        const open = isSlotAvailable(service.id, areaId, form.date, slot.start);
+                        const open = isOpen(form.date, slot.start);
                         return (
                           <button
                             key={slot.start}
@@ -398,7 +441,7 @@ export function BookingWizard({ services, tiers, properties, areas }: Props) {
               Next
             </Button>
           ) : (
-            <Button size="lg" className="flex-1" onClick={confirm} loading={pending}>
+            <Button size="lg" className="flex-1" onClick={confirm} loading={pending} disabled={loadingSlots}>
               {pending ? "Confirming" : "Confirm booking"}
             </Button>
           )}

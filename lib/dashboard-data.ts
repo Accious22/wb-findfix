@@ -23,19 +23,6 @@ export type JobSummary = Job & {
   areaName: string;
 };
 
-const ACTIVE: JobStatus[] = [
-  "requested",
-  "awaiting_assignment",
-  "escalated",
-  "assigned",
-  "en_route",
-  "arrived",
-  "in_progress",
-  "pending_change_approval",
-  "completed",
-  "disputed",
-  "warranty",
-];
 const NEEDS_DISPATCH: JobStatus[] = ["requested", "awaiting_assignment", "escalated"];
 const IN_FIELD: JobStatus[] = ["assigned", "en_route", "arrived", "in_progress", "pending_change_approval"];
 
@@ -60,20 +47,6 @@ function summarize(job: Job): JobSummary {
 
 function bySchedule(a: Job, b: Job): number {
   return `${a.scheduled_date} ${a.slot_start}`.localeCompare(`${b.scheduled_date} ${b.slot_start}`);
-}
-
-export function getCustomerDashboard(customerId: Id) {
-  const jobs = mockJobs.filter((job) => job.customer_id === customerId).map(summarize);
-  const active = jobs.filter((job) => ACTIVE.includes(job.status)).sort(bySchedule);
-  return {
-    activeJobs: active,
-    stats: {
-      active: active.length,
-      // Completed jobs still wait for the customer to confirm, so they count as active above.
-      completed: jobs.filter((job) => ["confirmed", "closed"].includes(job.status)).length,
-      properties: mockProperties.filter((p) => p.customer_id === customerId).length,
-    },
-  };
 }
 
 export function getTechnicianDashboard(technicianId: Id) {

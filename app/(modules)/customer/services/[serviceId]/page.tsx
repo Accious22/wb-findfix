@@ -1,38 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonClasses, Card, SampleDataNotice, StatusBadge } from "@/components/ui";
-import { getActiveServiceIds, getServiceDetail, TIER_LABEL } from "@/lib/catalog-data";
+import { Suspense } from "react";
+import { buttonClasses, Card, StatusBadge } from "@/components/ui";
+import { TIER_LABEL } from "@/lib/booking";
+import { getServiceDetail } from "@/lib/catalog-data";
 import { formatCurrency } from "@/lib/utils";
+import { LoadError, requireCustomer } from "../../_components/customer-user";
 
-export function generateStaticParams() {
-  return getActiveServiceIds().map((serviceId) => ({ serviceId }));
-}
+// Rendered per request for the signed-in user (no generateStaticParams). The shared AppShell
+// reads usePathname() outside Suspense, so this page opts out of instant-navigation checks
+// (Next 16 route segment config `instant`). Follow-up: a Suspense boundary in AppShell (FF-10).
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/customer/services/[serviceId]">): Promise<Metadata> {
   const { serviceId } = await params;
-  return { title: getServiceDetail(serviceId)?.service.name ?? "Service" };
+  const detail = await getServiceDetail(serviceId);
+  return { title: detail && detail !== "missing" ? detail.service.name : "Service" };
 }
 
-export default async function ServiceDetailPage({ params }: PageProps<"/customer/services/[serviceId]">) {
-  const { serviceId } = await params;
-  const detail = getServiceDetail(serviceId);
-  if (!detail) notFound();
-  const { service, tiers } = detail;
-
+/** FF-19, FF-23 (REQ-CUS-01): one live service with its tiers, inclusions, exclusions, and warranty. */
+export default function ServiceDetailPage({ params }: PageProps<"/customer/services/[serviceId]">) {
   return (
     <>
       <Link href="/customer/services" className="self-start text-sm text-blue-600 hover:underline dark:text-blue-400">
         ← All services
       </Link>
+      <Suspense fallback={<p className="text-sm text-gray-500 dark:text-gray-400">Loading…</p>}>
+        <ServiceDetail params={params} />
+      </Suspense>
+    </>
+  );
+}
 
+async function ServiceDetail({ params }: { params: PageProps<"/customer/services/[serviceId]">["params"] }) {
+  const { serviceId } = await params;
+  await requireCustomer(`/customer/services/${serviceId}`);
+  const detail = await getServiceDetail(serviceId);
+  if (detail === "missing") notFound();
+  if (!detail) return <LoadError what="This service" />;
+  const { service, tiers } = detail;
+
+  return (
+    <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <p className="text-sm text-gray-500 dark:text-gray-400">{service.categoryName}</p>
           <h1 className="text-2xl font-semibold tracking-tight">{service.name}</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">{service.description}</p>
         </div>
-        <SampleDataNotice className="self-start sm:self-auto" />
       </div>
 
       {tiers.length === 0 ? (
