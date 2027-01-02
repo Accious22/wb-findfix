@@ -119,10 +119,10 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 
 | TC ID | Check | Expected | Status |
 |---|---|---|---|
-| TC-UI-01 | Sign in with a wrong password 5 times | The 6th try says "Try again in 1 minute" | Pending |
-| TC-UI-02 | Admin → Users at 375 px wide | List, search, and controls usable; 44 px targets | Pending |
-| TC-UI-03 | Create a Coordinator | The temporary password is shown once; the account appears with its role | Pending |
-| TC-UI-04 | Deactivate the test Customer, then sign in as them | "This account has been deactivated"; after reactivation, sign-in works | Pending |
+| TC-UI-01 | Sign in with a wrong password 5 times | The 6th try says "Try again in 1 minute" | Pass (2027-01-02): "Try again in 1 minute" on the 6th try |
+| TC-UI-02 | Admin → Users at 375 px wide | List, search, and controls usable; 44 px targets | Pass (2027-01-02): search present, controls 44 px or more, no sideways page scroll |
+| TC-UI-03 | Create a Coordinator | The temporary password is shown once; the account appears with its role | Pass (2027-01-02): password shown once, gone after reload; listed as Coordinator |
+| TC-UI-04 | Deactivate the test Customer, then sign in as them | "This account has been deactivated"; after reactivation, sign-in works | Pass (2027-01-02): deactivated message shown; signs in again after reactivation |
 
 ### Run log
 
@@ -134,6 +134,7 @@ C = Customer, T = Technician, K = Coordinator, A = Admin, Anon = signed out. ✅
 | 2027-01-02 | test-booking.mjs | 18 passed, 0 failed | Accious22 (PM) | See note 1 |
 | 2027-01-02 | test-login-lockout.mjs | 18 passed, 0 failed | Accious22 (PM) | Node v26.10 |
 | 2027-01-02 | test-admin-users.mjs | 13 passed, 0 failed | Accious22 (PM) | Audit checks ran (0005 applied) |
+| 2027-01-02 | Browser checks TC-UI-01 to 04 | 8 of 8 checks passed | Accious22 (PM) | Headless Chrome on a production build of `dev`; temporary accounts deleted |
 
 ## Not covered yet
 

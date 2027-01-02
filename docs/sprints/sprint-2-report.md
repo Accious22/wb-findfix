@@ -3,7 +3,7 @@
 **Period:** Prelim | **Dates:** 2027-01-04 to 2027-01-17 (work closed early, on 2027-01-02) | **Prepared by:** Project Manager (Accious22)
 
 ## Sprint goal
-A customer can browse priced services and place a booking. Met: **Yes, on the live database.** A demo on the live site still needs a technician with availability (see Risks).
+A customer can browse priced services and place a booking. Met: **Yes, on the live database.** The test technician now has weekly availability, and a full booking through the browser passed on January 2, 2027 (TC-BKG-UI-01, 02).
 
 Deliverable (Project Plan, Sprint 2): a customer books a service, the ticket is stored, the Admin manages the catalog, and changes are audit-logged. All four work in `dev` and are covered by the tests in [booking.md](../testing/booking.md) and [rls-test-results.md](../testing/rls-test-results.md).
 
@@ -32,7 +32,7 @@ Deliverable (Project Plan, Sprint 2): a customer books a service, the ticket is 
 | #90 FF-85 | Admin user management | brtbrt123 | 3 | #130 (written by the PM) |
 | #29 FF-29 | Remaining wireframes, booking tests, and Prelim report | Accious22 | 5 | this pull request |
 
-Also merged: #131 (Sprint 2 backend test results) and #134 (FF-18, Sprint 1 report).
+Also merged: #131 (Sprint 2 backend test results), #134 (FF-18, Sprint 1 report), and the close-out fix that seeds the test accounts with the technician's weekly availability.
 
 ## Review bypass record
 On January 2, 2027 the PM turned off "enforce for administrators" on `dev` to close Sprints 1 and 2, and merged these pull requests **without a teammate's approval** (squash merge, CI green on each):
@@ -61,7 +61,7 @@ Instead of a teammate review, each of them had:
 ## Not completed / carried over
 | Item | Reason | New sprint |
 |---|---|---|
-| Browser checks TC-UI-01 to 04, TC-BKG-UI-01 to 05, TC-AUTH-UI-01 to 05 | Need a person at the browser | Before the Prelim demo (PM) |
+| TC-AUTH-UI-01 (real registration) and TC-BKG-UI-03 (barangay without a technician) | Need a real inbox; need FF-36 | Before the demo (PM); Sprint 3 |
 | `rls-enabled.sql` result in rls-test-results.md | Run in the Supabase SQL Editor | Before the Prelim demo (PM) |
 | Figma frames for wireframes 14 to 29 | Text wireframes are done; frames are drawn by the FE Lead | Each in the sprint before its screen |
 | Technician name on bookings (REQ-CUS-05) | Planned with the job tracker | Sprint 4 |
@@ -80,7 +80,7 @@ _(PM to fill in with the team.)_
 ## Risks and blockers
 | Risk | Impact | Mitigation | Owner |
 |---|---|---|---|
-| The live project has no technicians or availability windows | No time slot can open, so the booking demo fails | Add a demo technician with weekly availability (seed data) before the demo, or onboard one in Sprint 3 | PM, vhsronn |
+| Only the test technician offers slots (Monday to Saturday) | A Sunday or a fully booked week shows no times | Real technicians join in Sprint 3 (FF-30 to FF-32) | vhsronn |
 | Most Sprint 2 code was written by the PM instead of the assignees | The Team Monitoring Sheet could misstate who did what | The Completed table names the author of each pull request | PM |
 | 13 UI pull requests for later sprints are open on mock data | They may not match the live tables | Review each in the sprint of its backend issue | PM, vien-hub |
 | The shared app shell reads the URL outside Suspense | Two pages use `instant = false` | Move the nav highlight into Suspense (FF-10 follow-up) | vien-hub |

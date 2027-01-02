@@ -19,7 +19,7 @@ The Prelim deliverables in the [Project Plan](../project-plan.md) (Section 5, Pr
 | Deployed prototype: service catalog | Done, live data | `/customer/services`; [booking.md](../testing/booking.md) |
 | Deployed prototype: booking that creates a ticket in the database | Done, live data | `/customer/book`; tickets `FIX-YYYY-NNNNNN` |
 | Sprint 2 extra: Admin catalog with audit log | Done | `/admin/catalog`, `/admin/areas`, `audit_log` |
-| Prototype demonstrated | **Pending** | Needs the demo technician first (below) |
+| Prototype demonstrated | **Pending** | Ready: test accounts and technician availability are on the live project |
 
 ## What the prototype does (dev branch, January 2, 2027)
 - **Accounts:** register and log in (REQ-AUTH-01). Each role goes to its own dashboard (REQ-AUTH-02). Profile editing (REQ-AUTH-03). Lockout after repeated failed sign-ins (SEC-03). The Admin creates and deactivates accounts (REQ-ADM-01).
@@ -31,11 +31,12 @@ The Prelim deliverables in the [Project Plan](../project-plan.md) (Section 5, Pr
 Every automated suite passed on January 2, 2027 against the live Supabase project: 339 live checks across 11 scripts and 184 local database checks. Details are in [auth.md](../testing/auth.md), [booking.md](../testing/booking.md), and [rls-test-results.md](../testing/rls-test-results.md). No bugs are open.
 
 ## Before the Prelim demo (PM)
-1. Add a demo technician with weekly availability, so that booking slots open on the live site.
-2. Run the browser checks marked Pending in the three test files, at 375 px and desktop width, and record the results.
-3. Run `scripts/supabase/rls-enabled.sql` in the Supabase SQL Editor and record the result.
-4. Demonstrate: register, see the catalog, book, see the ticket in My jobs; as Admin, change a price and show the audit entry.
-5. Fill in the sprint review and retrospective sections of the [Sprint 1](sprint-1-report.md) and [Sprint 2](sprint-2-report.md) reports.
+1. Done (January 2, 2027): the four test accounts exist on the live project, and the test technician has weekly availability, so slots open Monday to Saturday.
+2. Done (January 2, 2027): browser checks passed, 29 of 29 (auth, booking, and Admin users), with two partial cases noted in the test files.
+3. Run `supabase/checks/rls-enabled.sql` in the Supabase SQL Editor and record the result.
+4. Register once with a real email address (TC-AUTH-UI-01).
+5. Demonstrate: register, see the catalog, book, see the ticket in My jobs; as Admin, change a price and show the audit entry.
+6. Fill in the sprint review and retrospective sections of the [Sprint 1](sprint-1-report.md) and [Sprint 2](sprint-2-report.md) reports.
 
 ## Risks for the Midterm period
 | Risk | Mitigation |

@@ -13,7 +13,7 @@ Deliverable (Project Plan, Sprint 1): live login with role-based routing, dashbo
 | Issues planned | 11 |
 | Issues Done | 11 (FF-18 closes with this report) |
 | Story points planned / done (velocity) | 43 / 43 |
-| Carried over to next sprint | 0 issues; 6 manual browser checks still to run (see below) |
+| Carried over to next sprint | 0 issues; one real registration with a real inbox (see below) |
 | Bugs opened / closed | 0 / 0 (no issues labeled `bug`) |
 
 All Sprint 1 pull requests were merged between December 10 and December 15, 2026, before the sprint's planned start. The team worked ahead of the calendar.
@@ -48,7 +48,7 @@ These ran on the live Supabase project, with a production build of `dev` at comm
 ## Not completed / carried over
 | Item | Reason | New sprint |
 |---|---|---|
-| Browser checks TC-AUTH-UI-01 to 05 and TC-AUTH-26 in [auth.md](../testing/auth.md) | They need a person at the browser on the Vercel preview | Sprint 2 (PM, before the Prelim demo) |
+| TC-AUTH-UI-01: one real registration | Email confirmation is on, so it needs a real inbox. The other browser checks and TC-AUTH-26 passed on January 2, 2027 | Before the Prelim demo (PM) |
 
 ## Sprint review (demo)
 - Demonstrated to: _(PM to fill in after the sprint review)_

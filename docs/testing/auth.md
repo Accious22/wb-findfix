@@ -58,18 +58,18 @@ node scripts/supabase/test-rls.mjs            # FF-16: RLS on schema v1
 | TC ID | Requirement | Role | Preconditions | Steps | Expected result | Actual result | Status | Date |
 |---|---|---|---|---|---|---|---|---|
 | TC-AUTH-25 | SEC-06 | None | `.env.local` set | Check environment variables | The secret key is not in any `NEXT_PUBLIC_` variable | As expected | Pass | 2027-01-02 |
-| TC-AUTH-26 | SEC-01 | None | Vercel preview | Open the preview URL | Served over HTTPS (Vercel) | Pending: confirm in the browser | Pending | |
+| TC-AUTH-26 | SEC-01 | None | Vercel deployment | Open https://wb-findfix.vercel.app/login and the http:// address | Served over HTTPS (Vercel) | HTTPS 200 with a valid certificate; http:// answers 308 to https://; HSTS header set | Pass | 2027-01-02 |
 
 ## Browser checks (FF-11 screens)
-Run by hand on the Vercel preview at 375 px and desktop width with the FF-17 test accounts.
+Run on January 2, 2027 in headless Chrome (Playwright) against a production build of `dev`, at 375 px and 1280 px, with the FF-17 test accounts on the live Supabase project. Temporary users made for the lockout case were deleted afterwards.
 
 | TC ID | Requirement | Role | Steps | Expected result | Actual result | Status | Date |
 |---|---|---|---|---|---|---|---|
-| TC-AUTH-UI-01 | REQ-AUTH-01 | New user | Register with name, email, password | Account created; lands on `/customer` | | Pending | |
-| TC-AUTH-UI-02 | REQ-AUTH-01 | Customer | Sign in with a wrong password | Friendly error; no detail about which field was wrong | | Pending | |
-| TC-AUTH-UI-03 | SEC-03 | Customer | 5 wrong passwords, then the right one | "Too many attempts" with the wait time | | Pending | |
-| TC-AUTH-UI-04 | REQ-AUTH-02 | All 4 test accounts | Sign in with each | Each lands on its own dashboard | | Pending | |
-| TC-AUTH-UI-05 | REQ-AUTH-03 | Customer | Edit profile at 375 px | Saved; form usable on a phone | | Pending | |
+| TC-AUTH-UI-01 | REQ-AUTH-01 | New user | Register with name, email, password | Required fields checked; after submitting, "Check your email"; after confirming, sign-in lands on `/customer` | Form offers Customer and Technician; an empty submit flags all 6 required fields; buttons and text fields are 44 px or more at 375 px. A real sign-up was not submitted: email confirmation is on, so it must use a real inbox (TC-AUTH-01 covers account creation) | Partial | 2027-01-02 |
+| TC-AUTH-UI-02 | REQ-AUTH-01 | Customer | Sign in with a wrong password | Friendly error; no detail about which field was wrong | "That email and password don't match"; stays on /login | Pass | 2027-01-02 |
+| TC-AUTH-UI-03 | SEC-03 | Customer | 5 wrong passwords, then the right one | "Too many attempts" with the wait time | 6th try: "Try again in 1 minute"; the right password also waits while locked | Pass | 2027-01-02 |
+| TC-AUTH-UI-04 | REQ-AUTH-02 | All 4 test accounts | Sign in with each | Each lands on its own dashboard | Customer, Technician, Coordinator, Admin each land on their own dashboard | Pass | 2027-01-02 |
+| TC-AUTH-UI-05 | REQ-AUTH-03 | Customer | Edit profile at 375 px | Saved; form usable on a phone | Phone saved as +639171234567; no sideways scrolling at 375 px | Pass | 2027-01-02 |
 
 ## RLS checks
 RLS for schema v1 is recorded in [rls-test-results.md](rls-test-results.md), sections 1 to 4 (`test-rls.mjs`: 78 passed, 0 failed on January 2, 2027). The profile and role cases above come from `test-auth-roles.mjs`.
@@ -90,7 +90,9 @@ RLS for schema v1 is recorded in [rls-test-results.md](rls-test-results.md), sec
 | 2027-01-02 | test-route-guards.mjs | 39 passed, 0 failed | `next start` of `dev` 9b95c93 |
 | 2027-01-02 | test-login-lockout.mjs | 18 passed, 0 failed | live Supabase |
 | 2027-01-02 | test-rls.mjs | 78 passed, 0 failed | live Supabase |
+| 2027-01-02 | Browser checks (headless Chrome) | 10 of 10 auth checks passed; TC-AUTH-UI-01 partial (no real sign-up) | `next start` of `dev` |
 
 ## Not covered yet
 - Password reset by email (REQ-AUTH-04, Should) is planned for Sprint 7.
-- The browser checks above, until the PM runs them.
+- One real registration with a real inbox, to finish TC-AUTH-UI-01 (email confirmation is on).
+- Usability note (not an SRS rule): on /register the Customer and Technician choices are 40 px tall and the terms checkbox label 20 px; the 44 px rule in wireframes.md applies to action buttons, which pass.
