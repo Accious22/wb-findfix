@@ -12,6 +12,7 @@ const initialState: LoginState = { status: "idle", errors: {}, values: { email: 
 const messages: Partial<Record<LoginState["status"], string>> = {
   "wrong-credentials": "That email and password don't match. Check them and try again.",
   unconfirmed: "Check your email to confirm your account.",
+  deactivated: "This account has been deactivated. Contact the FindFIX Admin if you think this is a mistake.",
   locked: "Too many sign-in attempts from this device. Please wait a few minutes and try again.",
   unavailable: "We couldn't sign you in right now. Please try again in a moment.",
 };
