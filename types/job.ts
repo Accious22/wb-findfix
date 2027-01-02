@@ -31,6 +31,7 @@ export interface Property {
   label: string;
   address_line: string;
   area_id: Id;
+  created_at?: Timestamp;
 }
 
 /** jobs: one booking with its ticket. */
@@ -54,14 +55,41 @@ export interface Job {
   is_urgent: boolean;
   description: string | null;
   created_at: Timestamp;
+  /*
+   * ERD columns added by migration 0003 (FF-24). Optional until lib/mock-data.ts is replaced by
+   * the database, so the sample data still type-checks.
+   */
+  /** REQ-AI-04: set when the AI assessment falls back to manual review. */
+  needs_review?: boolean;
+  /** BR-03: set when the customer confirms the job. */
+  warranty_expires_at?: Timestamp | null;
+  updated_at?: Timestamp;
 }
 
 /** job_status_history: every transition with its time and actor. */
 export interface JobStatusHistory {
+  /** Optional until the sample data is replaced by the database (FF-24). */
+  id?: Id;
   job_id: Id;
   from_status: JobStatus | null;
   to_status: JobStatus;
   actor_id: Id | null;
   note: string | null;
   created_at: Timestamp;
+}
+
+/**
+ * availability_slots: a technician's weekly window (day_of_week) or dated window or block
+ * (specific_date), never both (REQ-TEC-02). Times are HH:MM:SS in Asia/Manila time.
+ */
+export interface AvailabilitySlot {
+  id: Id;
+  technician_id: Id;
+  /** 0 Sunday to 6 Saturday; null for a dated row. */
+  day_of_week: number | null;
+  specific_date: DateOnly | null;
+  start_time: string;
+  end_time: string;
+  /** True blocks the window on specific_date. */
+  is_blocked: boolean;
 }
