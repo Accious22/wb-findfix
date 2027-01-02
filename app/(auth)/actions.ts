@@ -20,7 +20,9 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
 import type { Role } from "@/types";
 
-export type FormStatus = "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered";
+export type FormStatus =
+  | "idle" | "invalid" | "wrong-credentials" | "locked" | "exists" | "unconfirmed" | "unavailable" | "registered"
+  | "deactivated";
 
 export type LoginState = {
   status: FormStatus;
@@ -84,6 +86,17 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     const result = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
     error = result.error;
     if (!error && result.data.user) {
+      // REQ-ADM-01: a deactivated account is refused even if its Auth ban is missing.
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_active")
+        .eq("id", result.data.user.id)
+        .maybeSingle();
+      if (profile && !profile.is_active) {
+        await supabase.auth.signOut();
+        await notAFailure();
+        return { status: "deactivated", errors: {}, values };
+      }
       // REQ-AUTH-02: send each role to its own dashboard. RLS lets a user read only their own role.
       const { data: roleRow } = await supabase
         .from("user_roles")
@@ -108,6 +121,11 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     if (error.code === "email_not_confirmed") {
       await notAFailure();
       return { status: "unconfirmed", errors: {}, values };
+    }
+    // REQ-ADM-01 (FF-85): the Admin deactivated this account, which bans it in Supabase Auth.
+    if (error.code === "user_banned") {
+      await notAFailure();
+      return { status: "deactivated", errors: {}, values };
     }
     // A wrong password or unknown email: the recorded attempt stays as a failure.
     if (error.code === "invalid_credentials" || error.status === 400) {
