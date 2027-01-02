@@ -38,7 +38,8 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   admin: [
     { label: "Home", href: "/admin", available: true },
     { label: "Users", href: "/admin/users", available: true },
-    { label: "Catalog", href: "/admin/catalog", available: false },
+    { label: "Catalog", href: "/admin/catalog", available: true },
+    { label: "Service areas", href: "/admin/areas", available: true },
     { label: "Profile", href: "/profile", available: true },
   ],
 };

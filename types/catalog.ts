@@ -25,6 +25,8 @@ export interface ServiceCategory {
   description: string;
   /** Commission rate as a fraction (0.15 = 15 percent). Null means the default applies (BR-02). */
   commission_rate: number | null;
+  /** In the database (0002). Optional until lib/mock-data.ts is replaced (FF-23). */
+  is_active?: boolean;
 }
 
 /** services: a standardized service within a category. */
