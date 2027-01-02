@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Role } from "@/types";
+import { rateGroup, takeRequest } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request-ip";
 import {
   DASHBOARD_BY_ROLE,
   isSignedInPath,
@@ -16,10 +18,14 @@ import {
  * - Signed in on /login or /register: go to their dashboard (or a safe ?next= path).
  * - A deactivated account (REQ-ADM-01) or one with no role is treated as signed out.
  *
+ * - /api/* requests are rate-limited per IP address (FF-28, SEC-04) and get a 429 when over.
+ *
  * This is routing only. RLS in the database still decides what data each user can read or
  * change, and every Server Action re-checks the session itself.
  */
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/api/")) return limitApi(request);
+
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -96,7 +102,17 @@ async function activeRole(
   return roleRow.role as Role;
 }
 
+// SEC-04: API routes get only the rate limit here. They check the session themselves.
+function limitApi(request: NextRequest) {
+  const result = takeRequest(clientIp(request.headers), rateGroup(request.nextUrl.pathname));
+  if (result.allowed) return NextResponse.next();
+  return NextResponse.json(
+    { error: "Too many requests. Please wait a moment and try again." },
+    { status: 429, headers: { "Retry-After": String(result.retryAfterSeconds) } },
+  );
+}
+
 export const config = {
-  // Skip static files, images, and API routes. API routes check the session themselves.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // Skip static files and images. API routes are included for the rate limit (SEC-04).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

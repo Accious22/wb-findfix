@@ -12,7 +12,7 @@ const initialState: LoginState = { status: "idle", errors: {}, values: { email: 
 const messages: Partial<Record<LoginState["status"], string>> = {
   "wrong-credentials": "That email and password don't match. Check them and try again.",
   unconfirmed: "Check your email to confirm your account.",
-  locked: "Too many sign-in attempts. Your account is locked for a few minutes; try again later.",
+  locked: "Too many sign-in attempts from this device. Please wait a few minutes and try again.",
   unavailable: "We couldn't sign you in right now. Please try again in a moment.",
 };
 
@@ -23,7 +23,10 @@ export function LoginForm() {
 
   // Browser errors show until the next submit; after that the server's answer wins.
   const errors = clientErrors ?? state.errors;
-  const message = clientErrors ? undefined : messages[state.status];
+  const lockedFor = state.status === "locked" && state.retryAfterMinutes
+    ? `Too many sign-in attempts from this device. Try again in ${state.retryAfterMinutes} minute${state.retryAfterMinutes === 1 ? "" : "s"}.`
+    : undefined;
+  const message = clientErrors ? undefined : (lockedFor ?? messages[state.status]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const found = validateLogin(readLoginForm(new FormData(event.currentTarget)));
