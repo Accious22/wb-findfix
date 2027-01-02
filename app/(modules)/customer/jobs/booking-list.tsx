@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { buttonClasses, cn } from "@/components/ui";
 import type { BookingFilter, CustomerBooking } from "@/lib/customer-jobs";
-import { TIER_LABEL } from "@/lib/catalog-data";
+import { TIER_LABEL } from "@/lib/booking";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { BookingStatusBadge } from "./booking-status-badge";
 
@@ -74,7 +74,7 @@ export function BookingList({ bookings }: { bookings: CustomerBooking[] }) {
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     {booking.tierLevel ? `${TIER_LABEL[booking.tierLevel]} · ` : ""}
-                    {formatCurrency(booking.price_snapshot)} · Technician: {booking.technicianName ?? "finding one"}
+                    {formatCurrency(booking.price_snapshot)} · {booking.technicianAssigned ? "Technician assigned" : "Finding a technician"}
                   </p>
                 </div>
                 <Link

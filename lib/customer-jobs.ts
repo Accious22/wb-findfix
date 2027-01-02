@@ -1,19 +1,15 @@
-/**
- * Read helpers for a customer's bookings (FF-21, REQ-CUS-04). They read lib/mock-data.ts until
- * the jobs tables land (FF-24). Every function takes the customer's ID and only returns that
- * customer's jobs, the same rule RLS enforces in the database.
- */
-
-import {
-  mockAreas,
-  mockJobStatusHistory,
-  mockJobs,
-  mockProperties,
-  mockServices,
-  mockTiers,
-  mockUsers,
-} from "@/lib/mock-data";
+import "server-only";
+import { cache } from "react";
+import { io } from "next/cache";
+import { createClient } from "@/lib/supabase-server";
 import type { Id, Job, JobStatus, JobStatusHistory, TierLevel } from "@/types";
+
+/**
+ * Read helpers for a customer's bookings (FF-21, FF-23; REQ-CUS-04). They read Supabase as the
+ * signed-in user: RLS returns only the customer's own jobs, and every query also filters on
+ * the customer's ID. Each function returns null when the read fails, so an outage never looks
+ * like "no bookings".
+ */
 
 export type BookingFilter = "active" | "completed" | "cancelled";
 
@@ -35,10 +31,18 @@ const FILTER_STATUSES: Record<BookingFilter, JobStatus[]> = {
   cancelled: ["cancelled"],
 };
 
-export type CustomerBooking = Job & {
+/**
+ * What a customer may see of a job. The commission snapshot and the technician's id stay on
+ * the server (ETH-02); the list is sent to a Client Component.
+ */
+export type CustomerBooking = Omit<Job, "commission_rate_snapshot" | "technician_id"> & {
   serviceName: string;
   tierLevel: TierLevel | null;
-  technicianName: string | null;
+  /**
+   * Customers can't read technician profiles yet, so only whether one is assigned is known.
+   * The technician's name and photo come with the job tracker (REQ-CUS-05, Sprint 4).
+   */
+  technicianAssigned: boolean;
   filter: BookingFilter;
 };
 
@@ -51,46 +55,92 @@ export type CustomerBookingDetail = CustomerBooking & {
   history: BookingHistoryEntry[];
 };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const JOB_COLUMNS =
+  "id, ticket, customer_id, property_id, service_tier_id, technician_id, status, scheduled_date, slot_start, slot_end, price_snapshot, is_urgent, needs_review, description, warranty_expires_at, created_at, updated_at";
+
+type JobRow = Omit<Job, "price_snapshot" | "commission_rate_snapshot"> & {
+  price_snapshot: number | string;
+  service_tiers: { level: TierLevel; warranty_days: number; services: { name: string } | null } | null;
+};
+
+type DetailRow = JobRow & {
+  properties: { label: string; address_line: string; service_areas: { name: string } | null } | null;
+  job_status_history: JobStatusHistory[];
+};
+
 function filterFor(status: JobStatus): BookingFilter {
   return (Object.keys(FILTER_STATUSES) as BookingFilter[]).find((f) => FILTER_STATUSES[f].includes(status)) ?? "active";
 }
 
-function toBooking(job: Job): CustomerBooking {
-  const tier = mockTiers.find((t) => t.id === job.service_tier_id);
+function toBooking(row: JobRow): CustomerBooking {
+  const { service_tiers: tier, technician_id: technicianId, ...job } = row;
   return {
     ...job,
-    serviceName: mockServices.find((s) => s.id === tier?.service_id)?.name ?? "Service",
+    // Postgres returns numeric as text and time as HH:MM:SS.
+    price_snapshot: Number(job.price_snapshot),
+    slot_start: job.slot_start.slice(0, 5),
+    slot_end: job.slot_end.slice(0, 5),
+    serviceName: tier?.services?.name ?? "Service",
     tierLevel: tier?.level ?? null,
-    technicianName: mockUsers.find((u) => u.id === job.technician_id)?.full_name ?? null,
+    technicianAssigned: technicianId !== null,
     filter: filterFor(job.status),
   };
 }
 
-/** The customer's bookings, newest first. */
-export function getCustomerBookings(customerId: Id): CustomerBooking[] {
-  return mockJobs
-    .filter((job) => job.customer_id === customerId)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .map(toBooking);
+/** The customer's bookings, newest first, or null if they could not be read. */
+export async function getCustomerBookings(customerId: Id): Promise<CustomerBooking[] | null> {
+  // The Supabase client reads the clock (token expiry); io() keeps that out of the static shell.
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("jobs")
+    .select(`${JOB_COLUMNS}, service_tiers(level, warranty_days, services(name))`)
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .overrideTypes<JobRow[], { merge: false }>();
+  if (error || !data) {
+    console.error("customer jobs read failed", error?.code ?? "no data");
+    return null;
+  }
+  return data.map(toBooking);
 }
 
-/** One booking with its address and status history, or null if it is not this customer's. */
-export function getCustomerBooking(customerId: Id, jobId: Id): CustomerBookingDetail | null {
-  const job = mockJobs.find((j) => j.id === jobId && j.customer_id === customerId);
-  if (!job) return null;
-  const property = mockProperties.find((p) => p.id === job.property_id);
-  const tier = mockTiers.find((t) => t.id === job.service_tier_id);
+/**
+ * One booking with its address and status history. "missing" covers both a job that does not
+ * exist and another customer's job, so the page shows the same 404 for both (REQ-CUS-04 privacy).
+ */
+export const getCustomerBooking = cache(async (customerId: Id, jobId: Id): Promise<CustomerBookingDetail | "missing" | null> => {
+  if (!UUID.test(jobId)) return "missing";
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("jobs")
+    .select(
+      `${JOB_COLUMNS}, service_tiers(level, warranty_days, services(name)), properties(label, address_line, service_areas(name)), job_status_history(id, job_id, from_status, to_status, actor_id, note, created_at)`,
+    )
+    .eq("id", jobId)
+    .eq("customer_id", customerId)
+    .overrideTypes<DetailRow[], { merge: false }>();
+  if (error || !data) {
+    console.error("customer job read failed", error?.code ?? "no data");
+    return null;
+  }
+  const row = data[0];
+  if (!row) return "missing";
+  const { properties: property, job_status_history: history, ...jobRow } = row;
   return {
-    ...toBooking(job),
+    ...toBooking(jobRow),
     address: property ? `${property.label}, ${property.address_line}` : "-",
-    areaName: mockAreas.find((a) => a.id === property?.area_id)?.name ?? "-",
-    warrantyDays: tier?.warranty_days ?? null,
-    history: mockJobStatusHistory
-      .filter((entry) => entry.job_id === job.id)
+    areaName: property?.service_areas?.name ?? "-",
+    warrantyDays: row.service_tiers?.warranty_days ?? null,
+    history: [...history]
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
       .map((entry) => ({
         ...entry,
-        actorName: entry.actor_id ? (mockUsers.find((u) => u.id === entry.actor_id)?.full_name ?? "Staff") : "FindFIX",
+        // Customers can read only their own profile, so other actors are shown as FindFIX.
+        actorName: entry.actor_id === customerId ? "You" : "FindFIX",
       })),
   };
-}
+});

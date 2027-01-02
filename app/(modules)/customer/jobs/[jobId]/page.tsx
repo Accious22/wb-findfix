@@ -1,33 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { Card, jobStatusLabel, SampleDataNotice, StatusBadge } from "@/components/ui";
-import { TIER_LABEL } from "@/lib/catalog-data";
-import { getCustomerBooking, getCustomerBookings } from "@/lib/customer-jobs";
-import { mockUserByRole } from "@/lib/mock-data";
+import { Card, jobStatusLabel, StatusBadge } from "@/components/ui";
+import { getCurrentUser } from "@/lib/auth";
+import { TIER_LABEL } from "@/lib/booking";
+import { getCustomerBooking } from "@/lib/customer-jobs";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { LoadError, requireCustomer } from "../../_components/customer-user";
 import { BookingStatusBadge } from "../booking-status-badge";
 
-// The signed-in customer replaces the sample customer when FF-13 wires the session into pages.
-const customerId = mockUserByRole.customer.id;
-
-// Pre-renders the sample customer's bookings. Remove once FF-13 sessions are wired into pages,
-// because each customer's job list then depends on who is signed in.
-export function generateStaticParams() {
-  return getCustomerBookings(customerId).map((booking) => ({ jobId: booking.id }));
-}
+// Rendered per request for the signed-in user (no generateStaticParams). The shared AppShell
+// reads usePathname() outside Suspense, so this page opts out of instant-navigation checks
+// (Next 16 route segment config `instant`). Follow-up: a Suspense boundary in AppShell (FF-10).
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/customer/jobs/[jobId]">): Promise<Metadata> {
   const { jobId } = await params;
-  return { title: getCustomerBooking(customerId, jobId)?.ticket ?? "Booking" };
+  const user = await getCurrentUser();
+  const booking = user?.role === "customer" ? await getCustomerBooking(user.id, jobId) : null;
+  return { title: booking && booking !== "missing" ? booking.ticket : "Booking" };
 }
 
-export default async function BookingDetailPage({ params }: PageProps<"/customer/jobs/[jobId]">) {
+/** FF-21, FF-23 (REQ-CUS-04): one live booking with its status history. */
+export default function BookingDetailPage({ params }: PageProps<"/customer/jobs/[jobId]">) {
+  return (
+    <Suspense fallback={<p className="text-sm text-gray-500 dark:text-gray-400">Loading the booking…</p>}>
+      <BookingDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function BookingDetail({ params }: { params: PageProps<"/customer/jobs/[jobId]">["params"] }) {
   const { jobId } = await params;
+  const customer = await requireCustomer(`/customer/jobs/${jobId}`);
+  const booking = await getCustomerBooking(customer.id, jobId);
   // Another customer's job, or one that does not exist, shows the same 404 (REQ-CUS-04 privacy).
-  const booking = getCustomerBooking(customerId, jobId);
-  if (!booking) notFound();
+  if (booking === "missing") notFound();
+  if (!booking) return <LoadError what="This booking" />;
 
   return (
     <>
@@ -46,7 +56,6 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
             <BookingStatusBadge status={booking.status} />
           </div>
         </div>
-        <SampleDataNotice className="self-start sm:self-auto" />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -70,7 +79,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/customer
             <Row label="Schedule">
               {formatDate(booking.scheduled_date)}, {booking.slot_start}–{booking.slot_end}
             </Row>
-            <Row label="Technician">{booking.technicianName ?? "Finding a technician"}</Row>
+            <Row label="Technician">{booking.technicianAssigned ? "Assigned" : "Finding a technician"}</Row>
             {booking.description && <Row label="Your notes">{booking.description}</Row>}
           </dl>
         </Card>
