@@ -6,7 +6,10 @@
  * 1. Creates the user with a confirmed email, or finds the existing one.
  * 2. Sets the role in user_roles (the sign-up trigger always starts as Customer).
  * 3. Makes sure the profile is active, has the test name, and (Customer) a barangay.
- * 4. (Technician) Adds weekly availability, Monday to Saturday 08:00-17:00, if the account has
+ * 4. (Technician, migration 0009) Makes the account an Active technician with every active
+ *    skill and every active barangay, home barangay Pulo (PM decision 4, FF-35), so the demo can
+ *    book. Skills and areas are only added, never removed.
+ * 5. (Technician) Adds weekly availability, Monday to Saturday 08:00-17:00, if the account has
  *    none yet, so booking slots open for demos (REQ-BKG-01, REQ-TEC-02). Existing windows are
  *    never changed, so an edited calendar is kept.
  *
@@ -121,6 +124,9 @@ async function seedAccount(account) {
   if (prof.error) throw new Error(`update profile: ${prof.error.message}`);
   if (prof.data.length !== 1) throw new Error("update profile: no profiles row (is migration 0001 applied?)");
 
+  let technicianNote = "";
+  if (account.role === "technician") technicianNote = await seedTechnician(user.id);
+
   let availabilityNote = "";
   if (account.weeklyAvailability) {
     const { days, start, end } = account.weeklyAvailability;
@@ -136,7 +142,40 @@ async function seedAccount(account) {
     }
   }
 
-  console.log(`OK    ${account.role.padEnd(11)} ${account.email}  ${action}${areaNote}${availabilityNote}`);
+  console.log(`OK    ${account.role.padEnd(11)} ${account.email}  ${action}${areaNote}${technicianNote}${availabilityNote}`);
+}
+
+/** PM decision 4 (FF-35): the test technician is Active with every skill and barangay. */
+async function seedTechnician(userId) {
+  const [cats, areas] = await Promise.all([
+    admin.from("service_categories").select("id").eq("is_active", true),
+    admin.from("service_areas").select("id, name").eq("is_active", true),
+  ]);
+  if (cats.error) throw new Error(`read categories: ${cats.error.message}`);
+  if (areas.error) throw new Error(`read barangays: ${areas.error.message}`);
+  if (!areas.data.length) return " (no active barangays: run supabase/seed.sql first)";
+  const home = areas.data.find((a) => a.name === "Pulo") ?? areas.data[0];
+
+  const existing = await admin.from("technicians").select("status, approved_at").eq("profile_id", userId).maybeSingle();
+  if (existing.error) throw new Error(`read technician: ${existing.error.message} (is migration 0009 applied?)`);
+  // Service areas first: the home barangay must already be one of them (0009 trigger).
+  if (!existing.data) {
+    const made = await admin.from("technicians").insert({ profile_id: userId, status: "pending", home_area_id: home.id });
+    if (made.error) throw new Error(`add technician: ${made.error.message}`);
+  }
+  const areaRows = areas.data.map((a) => ({ technician_id: userId, area_id: a.id }));
+  const addAreas = await admin.from("technician_service_areas").upsert(areaRows, { ignoreDuplicates: true });
+  if (addAreas.error) throw new Error(`add service areas: ${addAreas.error.message}`);
+  const skillRows = cats.data.map((c) => ({ technician_id: userId, category_id: c.id }));
+  if (skillRows.length) {
+    const addSkills = await admin.from("technician_skills").upsert(skillRows, { ignoreDuplicates: true });
+    if (addSkills.error) throw new Error(`add skills: ${addSkills.error.message}`);
+  }
+  const update = { status: "active", status_reason: null };
+  if (!existing.data?.approved_at) update.approved_at = new Date().toISOString();
+  const active = await admin.from("technicians").update(update).eq("profile_id", userId).select("status");
+  if (active.error || active.data.length !== 1) throw new Error(`activate technician: ${active.error?.message ?? "no row"}`);
+  return `, technician active (${skillRows.length} skills, ${areaRows.length} barangays)`;
 }
 
 for (const account of TEST_ACCOUNTS) {

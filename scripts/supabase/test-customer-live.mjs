@@ -47,6 +47,29 @@ const JOB_DETAIL = `${JOB_COLUMNS}, service_tiers(level, warranty_days, services
 const manilaDate = (daysAhead) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date(Date.now() + daysAhead * 86_400_000));
 
+
+/**
+ * From migration 0009 on, a technician needs a technicians row (PM decision 1). Test technicians
+ * are Active, serve every active barangay, and have every active skill, like the seeded one.
+ */
+async function makeTechnicianRecord(id) {
+  const [areas, cats] = await Promise.all([
+    service.from("service_areas").select("id").eq("is_active", true),
+    service.from("service_categories").select("id").eq("is_active", true),
+  ]);
+  if (!areas.data?.length) throw new Error("technician record: no active barangay");
+  const made = await service
+    .from("technicians")
+    .insert({ profile_id: id, status: "active", home_area_id: areas.data[0].id, approved_at: new Date().toISOString() });
+  if (made.error) throw new Error(`technician record: ${made.error.message} (is migration 0009 applied?)`);
+  const addAreas = await service.from("technician_service_areas").upsert(areas.data.map((a) => ({ technician_id: id, area_id: a.id })), { ignoreDuplicates: true });
+  if (addAreas.error) throw new Error(`technician areas: ${addAreas.error.message}`);
+  if (cats.data?.length) {
+    const addSkills = await service.from("technician_skills").upsert(cats.data.map((c) => ({ technician_id: id, category_id: c.id })), { ignoreDuplicates: true });
+    if (addSkills.error) throw new Error(`technician skills: ${addSkills.error.message}`);
+  }
+}
+
 async function makeUser(label, role) {
   const email = `${tag}-${label}@example.test`;
   const password = randomBytes(24).toString("base64url");
@@ -54,6 +77,7 @@ async function makeUser(label, role) {
   if (error) throw new Error(`createUser ${label}: ${error.message}`);
   made.users.push(data.user.id);
   if (role !== "customer") await service.from("user_roles").update({ role }).eq("user_id", data.user.id);
+  if (role === "technician") await makeTechnicianRecord(data.user.id);
   const client = createClient(url, publishableKey, opts);
   const signIn = await client.auth.signInWithPassword({ email, password });
   if (signIn.error) throw new Error(`sign in ${label}: ${signIn.error.message}`);
