@@ -37,14 +37,14 @@ Also merged: #131 (Sprint 2 backend test results), #134 (FF-18, Sprint 1 report)
 ## Review bypass record
 On January 2, 2027 the PM turned off "enforce for administrators" on `dev` to close Sprints 1 and 2, and merged these pull requests **without a teammate's approval** (squash merge, CI green on each):
 
-#125, #126, #127, #128, #129, #130, #131, #106, #108, #132, #133, #134, and this pull request.
+#125, #126, #127, #128, #129, #130, #131, #106, #108, #132, #133, #134, #135 (this report), #136 (close-out fix: technician availability and browser results), and #137 (this record).
 
 Instead of a teammate review, each of them had:
 - a review against the SRS by a separate code-review agent, with every blocker and should-fix item fixed before merging;
 - lint, typecheck, and build;
 - the live test scripts.
 
-`main` kept its protection, and the release to `main` still needs a pull request. Enforcement on `dev` is to be turned back on after this pull request.
+`main` kept its protection, and the release to `main` still needs a pull request. Enforcement on `dev` was turned back on on January 2, 2027, right after #137, so Sprint 3 pull requests need a teammate's approval again.
 
 ## Test results (January 2, 2027)
 | Script | Result |
